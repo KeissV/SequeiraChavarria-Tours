@@ -199,9 +199,19 @@ export default function MisReservas() {
 
     setProcesando(reserva.id)
     try {
-      await updateDoc(doc(db, 'reservas', reserva.id), { fecha: nuevaFecha })
+      // primero registro el cupo en la fecha nueva — si ese día ya no
+      // queda espacio, esto revienta ACÁ y no toco nada más (ni la reserva
+      // ni el cupo de la fecha vieja, que sigue intacto). de paso, si el
+      // tour ya tenía otra hora fijada ese día nuevo, me quedo con esa hora
+      // real en vez de la que traía la reserva original
+      const horarioReal = await registrarOcupacion({
+        fecha: nuevaFecha,
+        tourId: reserva.tourId,
+        personas: reserva.personas,
+        horario: reserva.horario,
+      })
+      await updateDoc(doc(db, 'reservas', reserva.id), { fecha: nuevaFecha, horario: horarioReal || reserva.horario })
       await liberarOcupacion({ fecha: reserva.fecha, tourId: reserva.tourId, personas: reserva.personas })
-      await registrarOcupacion({ fecha: nuevaFecha, tourId: reserva.tourId, personas: reserva.personas })
       setReservaAEditarFecha(null)
     } catch (err) {
       console.error('Error al cambiar la fecha:', err)

@@ -12,6 +12,13 @@ service cloud.firestore {
         get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin';
     }
 
+    // qué campos cambiaron entre lo que ya había guardado y lo que se está
+    // mandando a guardar — lo uso para que un cliente solo pueda tocar los
+    // campos que le corresponden en cada acción, y nada más
+    function camposModificados() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
     // usuarios/{uid}: cada quien lee y edita su propio perfil (sin poder
     // auto-asignarse el rol "admin"); el admin puede leer, crear (p. ej. al
     // dar de alta a otro administrador) y editar todos.
@@ -25,14 +32,67 @@ service cloud.firestore {
       allow delete: if esAdmin();
     }
 
-    // reservas: el dueño (uid propio) o el admin pueden leer/crear/editar.
-    // Las reservas manuales creadas por el admin no tienen uid (uid == null).
+    // reservas: el dueño (uid propio) o el admin pueden leer. Las reservas
+    // manuales creadas por el admin no tienen uid (uid == null).
+    //
+    // OJO acá: si un cliente pudiera editar cualquier campo de su propia
+    // reserva, podría abrir la consola del navegador y ponerse "estado:
+    // pagado" sin haber pagado nunca, o inflarse el monto del reembolso al
+    // cancelar. Por eso el dueño de la reserva solo puede hacer 3 cosas
+    // puntuales (cancelar, subir comprobante, cambiar fecha) — cualquier
+    // otro cambio (aprobar un pago, tocar el total, etc.) es solo del admin.
     match /reservas/{id} {
       allow read: if esAdmin() || (estaLogueado() && resource.data.uid == request.auth.uid);
+
+      // al crear, nunca puede entrar ya "pagado" — eso lo pone el admin
+      // cuando aprueba el comprobante desde el panel
       allow create: if esAdmin() ||
-        (estaLogueado() && request.resource.data.uid == request.auth.uid);
-      allow update: if esAdmin() || (estaLogueado() && resource.data.uid == request.auth.uid);
+        (estaLogueado() && request.resource.data.uid == request.auth.uid &&
+         request.resource.data.estado in ['pendiente', 'comprobante_pendiente']);
+
+      allow update: if esAdmin() || (
+        estaLogueado() && resource.data.uid == request.auth.uid && (
+          esCancelacionDelCliente() || esEnvioDeComprobante() || esCambioDeFecha()
+        )
+      );
+
       allow delete: if esAdmin();
+    }
+
+    // cancelar (botón "Cancelar Reserva", o el aviso automático a las 24h):
+    // el estado pasa a "cancelada" desde cualquier otro estado, y solo se
+    // tocan los campos que arma la lógica de cancelación — el reembolso, si
+    // aplica, tiene que ser uno de los 3 porcentajes válidos y nunca más
+    // plata de la que costó la reserva
+    function esCancelacionDelCliente() {
+      return resource.data.estado != 'cancelada' &&
+        request.resource.data.estado == 'cancelada' &&
+        camposModificados().hasOnly([
+          'estado', 'canceladoEn', 'estadoAntesDeCancelar', 'motivoCancelacion',
+          'anticipacionCancelacionHoras', 'reembolsoPorcentaje', 'montoRetenido'
+        ]) &&
+        (!('reembolsoPorcentaje' in request.resource.data) ||
+          request.resource.data.reembolsoPorcentaje in [0, 50, 100]) &&
+        (!('montoRetenido' in request.resource.data) ||
+          (request.resource.data.montoRetenido >= 0 &&
+           request.resource.data.montoRetenido <= resource.data.total));
+    }
+
+    // "Pagar Ahora" en Mis Reservas: solo se puede subir comprobante
+    // mientras sigue "pendiente", y solo pasa a "comprobante en revisión"
+    function esEnvioDeComprobante() {
+      return resource.data.estado == 'pendiente' &&
+        request.resource.data.estado == 'comprobante_pendiente' &&
+        camposModificados().hasOnly(['estado', 'referenciaTransferencia', 'comprobanteUrl', 'comprobanteNombre']);
+    }
+
+    // "Cambiar Fecha": solo en una reserva ya confirmada, y solo mueve la
+    // fecha (y de paso la hora, porque si el tour ya tenía otra hora fijada
+    // en la fecha nueva, la reserva se pega a esa hora real)
+    function esCambioDeFecha() {
+      return resource.data.estado == 'pagado' &&
+        request.resource.data.estado == 'pagado' &&
+        camposModificados().hasOnly(['fecha', 'horario']);
     }
 
     // tours, lanchas, horarios: catálogo público de solo lectura, solo el
@@ -57,6 +117,14 @@ service cloud.firestore {
       allow read, update, delete: if esAdmin();
     }
 
+    // cada lancha tiene que ser un número de personas real (entre 0 y 15) y
+    // un tourId válido — para que nadie deje una lancha en un estado
+    // imposible (como 9999 personas) aunque tenga permiso de escribir acá
+    function lanchaValida(l) {
+      return l.personas is number && l.personas >= 0 && l.personas <= 15 &&
+        (l.tourId == null || l.tourId is string);
+    }
+
     // disponibilidad/{fecha}: cuántas personas hay reservadas por tour en
     // cada fecha (solo números, sin datos de clientes) — se usa para
     // calcular cupo y bloquear fechas en el calendario de reserva. Lectura
@@ -65,15 +133,20 @@ service cloud.firestore {
     // (reserva manual o cancelación) necesitan actualizarla.
     match /disponibilidad/{fecha} {
       allow read: if true;
-      allow write: if estaLogueado();
+      allow write: if estaLogueado() &&
+        lanchaValida(request.resource.data.lancha1) &&
+        lanchaValida(request.resource.data.lancha2);
     }
 
     // notificaciones: avisos al cliente cuando el admin aprueba/rechaza su
     // pago (ver actualizarEstado en context/AdminReservasContext.jsx). Solo
-    // el dueño (uid propio) o el admin pueden leerlas/marcarlas como leídas;
-    // solo el admin las crea.
+    // el admin las crea; el dueño puede leerlas y marcarlas como leídas,
+    // pero no tocar el mensaje ni nada más.
     match /notificaciones/{id} {
-      allow read, update: if esAdmin() || (estaLogueado() && resource.data.uid == request.auth.uid);
+      allow read: if esAdmin() || (estaLogueado() && resource.data.uid == request.auth.uid);
+      allow update: if esAdmin() ||
+        (estaLogueado() && resource.data.uid == request.auth.uid &&
+         camposModificados().hasOnly(['leida']));
       allow create: if esAdmin();
       allow delete: if esAdmin();
     }

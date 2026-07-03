@@ -106,6 +106,10 @@ export function AdminReservasProvider({ children }) {
         })
         return ref.id
       },
+      // para llevar el control de a quién ya le devolví la plata y a quién
+      // todavía le debo, después de una cancelación con reembolso
+      marcarReembolsoProcesado: (id) =>
+        updateDoc(doc(db, 'reservas', id), { reembolsoProcesado: true, reembolsoProcesadoEn: serverTimestamp() }),
     }),
     [reservas, loading]
   )

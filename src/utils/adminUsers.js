@@ -42,7 +42,6 @@ export async function crearAdministrador({ nombre, correo, cedula = '' }) {
     cedula,
     tipoCedula: 'cedula',
     telefono: '',
-    nacionalidad: '',
     rol: 'admin',
     fechaRegistro: serverTimestamp(),
     ultimoAcceso: serverTimestamp(),

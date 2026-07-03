@@ -15,6 +15,10 @@ const linksFin = [
   { to: '/contacto', label: 'Contacto' },
 ]
 
+// barra de navegación del sitio de clientes: links, campana de
+// notificaciones y el menú de usuario (o el botón de "Iniciar sesión" si no
+// hay sesión). el menú móvil y el dropdown de usuario son estados aparte,
+// cada uno con su propio "cerrar si le doy clic afuera / si agrando la ventana"
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)

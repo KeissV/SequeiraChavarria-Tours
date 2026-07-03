@@ -7,6 +7,12 @@ import './AdminReservas.css'
 
 const PAGE_SIZE = 10
 
+// una reserva cancelada le debe plata al cliente si le tocaba reembolso y
+// todavía no la marqué como devuelta (ver AdminReservaDetalle.jsx)
+function tieneReembolsoPendiente(r) {
+  return r.estado === 'cancelada' && r.reembolsoPorcentaje > 0 && !r.reembolsoProcesado
+}
+
 // lista de todas las reservas del sistema, con filtros (estado, fecha,
 // búsqueda) y paginado de a 10 para no cargar todo de un solo golpe
 export default function AdminReservas() {
@@ -149,6 +155,9 @@ export default function AdminReservas() {
                     </td>
                     <td data-label="Estado">
                       <span className={`admin-badge ${estado.className}`}>{estado.label}</span>
+                      {tieneReembolsoPendiente(r) && (
+                        <span className="admin-badge is-pendiente admin-reservas__reembolso-tag">Debe reembolso</span>
+                      )}
                     </td>
                     <td data-label="Acciones">
                       <button

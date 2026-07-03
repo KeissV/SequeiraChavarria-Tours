@@ -109,6 +109,14 @@
   color: #b91c1c;
 }
 
+.admin-detalle__reembolso-estado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 24px 24px;
+}
+
 /* ---------- Comprobante ---------- */
 .admin-detalle__comprobante-box {
   margin: 0 24px 24px;
@@ -226,6 +234,13 @@
   flex-wrap: wrap;
   padding-top: 12px;
   border-top: 1px solid var(--border);
+}
+
+.admin-detalle__hint-pago {
+  text-align: right;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
 }
 
 /* ---------- Responsivo ---------- */

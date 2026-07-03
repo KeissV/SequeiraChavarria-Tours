@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAdminReservas } from '../../context/AdminReservasContext.jsx'
 import { ESTADO_INFO } from '../../data/adminReservas.js'
-import { IconArrowLeft, IconClose, IconDocument, IconExpand } from '../../components/admin/AdminIcons.jsx'
+import { IconArrowLeft, IconCheckCircle, IconClose, IconDocument, IconExpand } from '../../components/admin/AdminIcons.jsx'
 import ConfirmModal from '../../components/common/ConfirmModal.jsx'
 import { DIAS_RETENCION_COMPROBANTE } from '../../utils/limpieza.js'
 import './AdminReservaDetalle.css'
@@ -11,11 +11,12 @@ import './AdminReservaDetalle.css'
 // comprobante, y los botones para aprobar/rechazar el pago o cancelarla
 export default function AdminReservaDetalle() {
   const { id } = useParams()
-  const { getReserva, actualizarEstado } = useAdminReservas()
+  const { getReserva, actualizarEstado, marcarReembolsoProcesado } = useAdminReservas()
   const navigate = useNavigate()
   const reserva = getReserva(id)
   const [zoom, setZoom] = useState(false)
   const [confirmAccion, setConfirmAccion] = useState(null) // 'cancelar' | 'rechazar' | null
+  const [guardandoReembolso, setGuardandoReembolso] = useState(false)
 
   if (!reserva) {
     return (
@@ -29,7 +30,13 @@ export default function AdminReservaDetalle() {
   }
 
   const estado = ESTADO_INFO[reserva.estado] || { label: reserva.estado?.toUpperCase() || '—', className: 'is-pendiente' }
-  const esPendiente = reserva.estado === 'pendiente' || reserva.estado === 'comprobante_pendiente'
+  // ojo: "pendiente" a secas significa que el cliente TODAVÍA no subió el
+  // comprobante — no hay nada que aprobar o rechazar todavía, así que esos
+  // botones solo se habilitan cuando ya está en "comprobante_pendiente"
+  // (comprobante subido, esperando que el admin lo revise). esto evita que
+  // alguien apruebe o rechace un pago por accidente sin haber visto ningún
+  // comprobante real
+  const tieneComprobantePendienteDeRevision = reserva.estado === 'comprobante_pendiente'
 
   const cambiarEstado = (nuevoEstado, opts) => {
     actualizarEstado(reserva.id, nuevoEstado, opts)
@@ -41,6 +48,17 @@ export default function AdminReservaDetalle() {
   const confirmarAccion = () => {
     cambiarEstado('cancelada', confirmAccion === 'rechazar' ? { motivo: 'pago_rechazado' } : undefined)
     setConfirmAccion(null)
+  }
+
+  const confirmarReembolsoProcesado = async () => {
+    setGuardandoReembolso(true)
+    try {
+      await marcarReembolsoProcesado(reserva.id)
+    } catch (err) {
+      console.error('Error al marcar el reembolso como procesado:', err)
+    } finally {
+      setGuardandoReembolso(false)
+    }
   }
 
   return (
@@ -126,6 +144,28 @@ export default function AdminReservaDetalle() {
                       <strong>{textoAnticipacion(reserva.anticipacionCancelacionHoras)}</strong>
                       <p>{textoReembolso(reserva.reembolsoPorcentaje, reserva.total)}</p>
                     </div>
+
+                    {reserva.reembolsoPorcentaje > 0 && (
+                      <div className="admin-detalle__reembolso-estado">
+                        {reserva.reembolsoProcesado ? (
+                          <span className="admin-badge is-confirmado">
+                            <IconCheckCircle /> Reembolso ya devuelto
+                          </span>
+                        ) : (
+                          <>
+                            <span className="admin-badge is-pendiente">Reembolso pendiente de devolver</span>
+                            <button
+                              type="button"
+                              className="btn-admin btn-admin--outline btn-admin--sm"
+                              disabled={guardandoReembolso}
+                              onClick={confirmarReembolsoProcesado}
+                            >
+                              {guardandoReembolso ? 'Guardando…' : 'Marcar como ya devuelto'}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    )}
                   </>
                 )
               )}
@@ -184,7 +224,8 @@ export default function AdminReservaDetalle() {
         <button
           type="button"
           className="btn-admin btn-admin--danger"
-          disabled={!esPendiente}
+          disabled={!tieneComprobantePendienteDeRevision}
+          title={reserva.estado === 'pendiente' ? 'El cliente todavía no sube ningún comprobante' : undefined}
           onClick={() => setConfirmAccion('rechazar')}
         >
           Rechazar Pago
@@ -192,12 +233,18 @@ export default function AdminReservaDetalle() {
         <button
           type="button"
           className="btn-admin btn-admin--primary"
-          disabled={!esPendiente}
+          disabled={!tieneComprobantePendienteDeRevision}
+          title={reserva.estado === 'pendiente' ? 'El cliente todavía no sube ningún comprobante' : undefined}
           onClick={() => cambiarEstado('pagado')}
         >
           Aprobar Pago
         </button>
       </div>
+      {reserva.estado === 'pendiente' && (
+        <p className="admin-detalle__hint-pago">
+          Todavía no se puede aprobar ni rechazar: el cliente aún no sube el comprobante de pago.
+        </p>
+      )}
 
       {zoom && reserva.comprobanteUrl && (
         <div className="admin-comprobante-lightbox" onClick={() => setZoom(false)}>

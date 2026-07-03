@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAdminReservas } from '../../context/AdminReservasContext.jsx'
 import { useTours } from '../../context/ToursContext.jsx'
@@ -21,7 +21,7 @@ export default function AdminNuevaReserva() {
   const { agregarReserva } = useAdminReservas()
   const { tours } = useTours()
   const { horas } = useHorarios()
-  const { cupoRestante, fechaBloqueada } = useDisponibilidad()
+  const { cupoRestante, fechaBloqueada, horarioFijado } = useDisponibilidad()
   const [errorCupo, setErrorCupo] = useState('')
 
   const [form, setForm] = useState({
@@ -48,6 +48,15 @@ export default function AdminNuevaReserva() {
   // cupo real que le queda a ese tour esa fecha si ya hay algo reservado
   const personasMax = form.fecha ? cupoRestante(form.fecha, form.tourId) || 15 : 15
 
+  // si ese tour ya tiene gente reservada esa fecha, la hora de salida ya
+  // quedó fija (la lancha no se devuelve por más gente a otra hora) — se
+  // bloquea el select y se deja la hora que ya está en uso
+  const horaFija = form.fecha ? horarioFijado(form.fecha, form.tourId) : null
+
+  useEffect(() => {
+    if (horaFija) setForm((prev) => (prev.hora === horaFija ? prev : { ...prev, hora: horaFija }))
+  }, [horaFija])
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setErrorCupo('')
@@ -60,11 +69,19 @@ export default function AdminNuevaReserva() {
 
     setGuardando(true)
     try {
+      // registro el cupo antes de crear la reserva, para usar la hora real
+      // (por si otro grupo la fijó justo antes de que este formulario se enviara)
+      const horarioReal = await registrarOcupacion({
+        fecha: form.fecha,
+        tourId: tourSeleccionado.id,
+        personas: form.personas,
+        horario: form.hora,
+      })
       await agregarReserva({
         tourId: tourSeleccionado.id,
         tourNombre: tourSeleccionado.nombre,
         fecha: form.fecha,
-        horario: form.hora,
+        horario: horarioReal || form.hora,
         personas: form.personas,
         nombre: form.nombre.trim(),
         cedula: form.cedula.trim(),
@@ -74,7 +91,6 @@ export default function AdminNuevaReserva() {
         metodoPago: form.metodoPago,
         estado: 'pendiente',
       })
-      await registrarOcupacion({ fecha: form.fecha, tourId: tourSeleccionado.id, personas: form.personas })
       navigate('/admin/reservas')
     } finally {
       setGuardando(false)
@@ -183,13 +199,23 @@ export default function AdminNuevaReserva() {
             <div className="admin-field-row">
               <div className="admin-field">
                 <label htmlFor="hora">Hora</label>
-                <select id="hora" value={form.hora} onChange={(e) => actualizar('hora', e.target.value)}>
+                <select
+                  id="hora"
+                  value={form.hora}
+                  onChange={(e) => actualizar('hora', e.target.value)}
+                  disabled={Boolean(horaFija)}
+                >
                   {horas.map((h) => (
                     <option key={h} value={h}>
                       {h}
                     </option>
                   ))}
                 </select>
+                {horaFija && (
+                  <span className="admin-monto-nota">
+                    Ese día ya sale este tour a las {horaFija} — la lancha no se puede devolver por más gente a otra hora.
+                  </span>
+                )}
               </div>
               <div className="admin-field">
                 <label>Cantidad de Personas</label>

@@ -84,11 +84,12 @@ export default function AdminReportes() {
             <h3>Reporte Financiero</h3>
           </div>
           <p className="admin-report-card__desc">
-            Resumen de ingresos, métodos de pago y rendimiento económico.
+            Resumen de ingresos, métodos de pago y rendimiento económico. Cuenta las reservas hechas ese mes (no las
+            que salgan ese mes).
           </p>
 
           <div className="admin-field">
-            <label htmlFor="financiero-mes">Seleccionar Mes y Año</label>
+            <label htmlFor="financiero-mes">Mes en que se reservó</label>
             <input
               id="financiero-mes"
               type="month"

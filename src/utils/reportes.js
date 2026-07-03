@@ -33,7 +33,8 @@ function formatMes(mesAno) {
 }
 
 // deja solo las reservas del mes y del tour elegidos en el formulario de
-// filtros — la usan los dos reportes, así no repito la misma lógica dos veces
+// filtros, usando la FECHA DEL TOUR — la usa el reporte de estadísticas,
+// porque ahí lo que importa es qué tours salieron ese mes
 function filtrarPorMesYTour(reservas, { mesAno, tipoTour }) {
   return reservas.filter((r) => {
     if (mesAno && !r.fecha?.startsWith(mesAno)) return false
@@ -42,21 +43,127 @@ function filtrarPorMesYTour(reservas, { mesAno, tipoTour }) {
   })
 }
 
+// "AAAA-MM" de cuándo se hizo la reserva (campo "creado"), no de la fecha
+// del tour — mismo criterio que usa AdminDashboard.jsx para "Ingresos del Mes"
+function mesDeCreacion(reserva) {
+  const fecha = reserva.creado?.toDate ? reserva.creado.toDate() : null
+  if (!fecha) return null
+  return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`
+}
+
+// igual que filtrarPorMesYTour, pero por cuándo se RESERVÓ en vez de la
+// fecha del tour — la usa el reporte financiero, porque un ingreso es de
+// cuando entró la plata, sin importar para cuándo haya quedado el tour
+function filtrarPorMesDeCreacionYTour(reservas, { mesAno, tipoTour }) {
+  return reservas.filter((r) => {
+    if (mesAno && mesDeCreacion(r) !== mesAno) return false
+    if (tipoTour && tipoTour !== 'Todos los tours' && r.tourNombre !== tipoTour) return false
+    return true
+  })
+}
+
+const TEAL = [15, 118, 110]
+const TEAL_CLARO = [219, 238, 235]
+const GRIS_CLARO = [235, 235, 235]
+
 // arma el encabezado que comparten los dos tipos de reporte. jsPDF y
 // jspdf-autotable se cargan dinámicamente (import() adentro de las
 // funciones que las usan) para no meter esas ~200KB en el bundle principal
 // de gente que nunca entra a Reportes.
 function encabezado(doc, titulo, filtrosTexto) {
+  doc.setFillColor(...TEAL)
+  doc.rect(0, 0, 210, 32, 'F')
+  doc.setTextColor(255)
   doc.setFontSize(16)
-  doc.text(NOMBRE_EMPRESA, 14, 18)
-  doc.setFontSize(12)
-  doc.setTextColor(80)
-  doc.text(titulo, 14, 26)
-  doc.setFontSize(9)
-  doc.setTextColor(120)
-  doc.text(filtrosTexto, 14, 33)
-  doc.text(`Generado el ${new Date().toLocaleDateString('es-CR')}`, 14, 38)
+  doc.text(NOMBRE_EMPRESA, 14, 14)
+  doc.setFontSize(11)
+  doc.text(titulo, 14, 23)
+  doc.setFontSize(8)
+  doc.setTextColor(230)
+  doc.text(filtrosTexto, 14, 29)
+
+  doc.setFontSize(8)
+  doc.setTextColor(150)
+  doc.text(`Generado el ${new Date().toLocaleDateString('es-CR')}`, 196, 40, { align: 'right' })
   doc.setTextColor(0)
+}
+
+// título de sección, con una rayita de color abajo — para separar bloques
+// del reporte sin que quede todo el texto pegado
+function tituloSeccion(doc, texto, y) {
+  doc.setFontSize(11)
+  doc.setTextColor(20)
+  doc.text(texto, 14, y)
+  doc.setDrawColor(...TEAL)
+  doc.setLineWidth(0.5)
+  doc.line(14, y + 2, 196, y + 2)
+  return y + 9
+}
+
+// tarjetas con los números grandes (ingresos totales, reservas, etc.),
+// repartidas en una sola fila — el mismo tipo de resumen visual que ya
+// tiene el dashboard, para que de un vistazo se entienda el reporte sin
+// tener que leer las tablas
+function dibujarTarjetas(doc, y, tarjetas) {
+  const anchoTotal = 182
+  const espacio = 5
+  const ancho = (anchoTotal - espacio * (tarjetas.length - 1)) / tarjetas.length
+  const alto = 22
+
+  tarjetas.forEach((t, i) => {
+    const x = 14 + i * (ancho + espacio)
+    doc.setFillColor(...TEAL_CLARO)
+    doc.roundedRect(x, y, ancho, alto, 2, 2, 'F')
+    doc.setFontSize(7.5)
+    doc.setTextColor(60, 100, 95)
+    doc.text(t.label, x + 4, y + 8, { maxWidth: ancho - 8 })
+    doc.setFontSize(14)
+    doc.setTextColor(15, 60, 55)
+    doc.text(String(t.valor), x + 4, y + 18)
+  })
+
+  return y + alto + 10
+}
+
+// barras horizontales simples (nombre + barra proporcional + valor) — el
+// "gráfico" del reporte. jsPDF no trae un motor de gráficos, así que las
+// dibujo a mano con rectángulos, que para una lista de "tour -> monto" o
+// "tour -> reservas" alcanza y sobra
+function dibujarBarras(doc, startY, datos, { formatoValor = (v) => String(v) } = {}) {
+  if (datos.length === 0) {
+    doc.setFontSize(9)
+    doc.setTextColor(120)
+    doc.text('No hay datos para este período.', 14, startY)
+    return startY + 8
+  }
+
+  const xTexto = 14
+  const xBarra = 62
+  const anchoMax = 108
+  const alturaBarra = 5.5
+  const paso = 10
+  const maxValor = Math.max(1, ...datos.map(([, v]) => v))
+
+  let y = startY
+  datos.forEach(([nombre, valor]) => {
+    doc.setFontSize(8.5)
+    doc.setTextColor(40)
+    doc.text(nombre, xTexto, y + alturaBarra - 1, { maxWidth: xBarra - xTexto - 3 })
+
+    doc.setFillColor(...GRIS_CLARO)
+    doc.rect(xBarra, y, anchoMax, alturaBarra, 'F')
+
+    const ancho = Math.max(1.5, (valor / maxValor) * anchoMax)
+    doc.setFillColor(...TEAL)
+    doc.rect(xBarra, y, ancho, alturaBarra, 'F')
+
+    doc.setTextColor(40)
+    doc.text(formatoValor(valor), xBarra + anchoMax + 4, y + alturaBarra - 1)
+
+    y += paso
+  })
+
+  return y + 4
 }
 
 // arma y descarga el PDF del reporte financiero: cuánto se ganó en el mes
@@ -66,7 +173,7 @@ export async function generarReporteFinanciero({ reservas, mesAno, tipoTour, met
   const { default: jsPDF } = await import('jspdf')
   const { default: autoTable } = await import('jspdf-autotable')
 
-  const filtradas = filtrarPorMesYTour(reservas, { mesAno, tipoTour }).filter((r) => {
+  const filtradas = filtrarPorMesDeCreacionYTour(reservas, { mesAno, tipoTour }).filter((r) => {
     if (!metodoPago || metodoPago === 'Todos los métodos') return true
     return (r.metodoPago || '').toLowerCase() === metodoPago.toLowerCase()
   })
@@ -83,40 +190,40 @@ export async function generarReporteFinanciero({ reservas, mesAno, tipoTour, met
     porMetodo.set(metodo, (porMetodo.get(metodo) || 0) + montoRealDeReserva(r))
   })
 
+  const ticketPromedio = conIngreso.length > 0 ? totalIngresos / conIngreso.length : 0
+
   const doc = new jsPDF()
   encabezado(
     doc,
     'Reporte Financiero',
-    `Período: ${formatMes(mesAno)}   ·   Tour: ${tipoTour || 'Todos los tours'}   ·   Método: ${metodoPago || 'Todos los métodos'}`
+    `Reservas hechas en: ${formatMes(mesAno)}   ·   Tour: ${tipoTour || 'Todos los tours'}   ·   Método: ${metodoPago || 'Todos los métodos'}`
   )
 
-  doc.setFontSize(11)
-  doc.setTextColor(0)
-  doc.text(`Ingresos totales: $${totalIngresos.toFixed(2)}`, 14, 48)
-  doc.text(`Reservas con ingreso: ${conIngreso.length} de ${filtradas.length} en el período`, 14, 54)
+  let y = dibujarTarjetas(doc, 48, [
+    { label: 'Ingresos totales', valor: `$${totalIngresos.toFixed(2)}` },
+    { label: 'Reservas con ingreso', valor: `${conIngreso.length} de ${filtradas.length}` },
+    { label: 'Ticket promedio', valor: `$${ticketPromedio.toFixed(2)}` },
+  ])
 
-  autoTable(doc, {
-    startY: 60,
-    head: [['Tour', 'Ingresos']],
-    body: [...porTour.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .map(([tour, monto]) => [tour, `$${monto.toFixed(2)}`]),
-    theme: 'striped',
-    headStyles: { fillColor: [15, 118, 110] },
-    margin: { left: 14, right: 14 },
-  })
+  y = tituloSeccion(doc, 'Ingresos por Tour', y)
+  y = dibujarBarras(
+    doc,
+    y,
+    [...porTour.entries()].sort((a, b) => b[1] - a[1]),
+    { formatoValor: (v) => `$${v.toFixed(2)}` }
+  )
 
-  autoTable(doc, {
-    startY: doc.lastAutoTable.finalY + 10,
-    head: [['Método de pago', 'Ingresos']],
-    body: [...porMetodo.entries()].map(([metodo, monto]) => [metodo, `$${monto.toFixed(2)}`]),
-    theme: 'striped',
-    headStyles: { fillColor: [15, 118, 110] },
-    margin: { left: 14, right: 14 },
-  })
+  y = tituloSeccion(doc, 'Ingresos por Método de Pago', y + 4)
+  y = dibujarBarras(
+    doc,
+    y,
+    [...porMetodo.entries()].sort((a, b) => b[1] - a[1]),
+    { formatoValor: (v) => `$${v.toFixed(2)}` }
+  )
 
+  tituloSeccion(doc, 'Detalle de Reservas', y + 4)
   autoTable(doc, {
-    startY: doc.lastAutoTable.finalY + 10,
+    startY: y + 10,
     head: [['Fecha', 'Cliente', 'Tour', 'Método', 'Estado', 'Monto']],
     body: [...filtradas]
       .sort((a, b) => (a.fecha > b.fecha ? 1 : a.fecha < b.fecha ? -1 : 0))
@@ -129,7 +236,7 @@ export async function generarReporteFinanciero({ reservas, mesAno, tipoTour, met
         `$${montoRealDeReserva(r).toFixed(2)}`,
       ]),
     theme: 'striped',
-    headStyles: { fillColor: [15, 118, 110] },
+    headStyles: { fillColor: TEAL },
     styles: { fontSize: 8 },
     margin: { left: 14, right: 14 },
   })
@@ -168,21 +275,34 @@ export async function generarReporteEstadisticas({ reservas, mesAno, tipoTour })
     `Período: ${formatMes(mesAno)}   ·   Tour: ${tipoTour || 'Todos los tours'}`
   )
 
-  doc.setFontSize(11)
-  doc.setTextColor(0)
-  doc.text(`Reservas totales: ${totalReservas}`, 14, 48)
-  doc.text(`Personas totales: ${totalPersonas}`, 14, 54)
-  doc.text(`Promedio de personas por reserva: ${promedioPersonas.toFixed(1)}`, 14, 60)
+  let y = dibujarTarjetas(doc, 48, [
+    { label: 'Reservas totales', valor: totalReservas },
+    { label: 'Personas totales', valor: totalPersonas },
+    { label: 'Promedio pers. / reserva', valor: promedioPersonas.toFixed(1) },
+  ])
+
   if (ranking.length > 0) {
-    doc.text(`Tour más popular: ${ranking[0][0]} (${ranking[0][1].reservas} reservas)`, 14, 66)
+    doc.setFontSize(9.5)
+    doc.setTextColor(40)
+    doc.text(`Tour más popular: ${ranking[0][0]} (${ranking[0][1].reservas} reservas)`, 14, y)
+    y += 8
   }
 
+  y = tituloSeccion(doc, 'Reservas por Tour', y)
+  y = dibujarBarras(
+    doc,
+    y,
+    ranking.map(([tour, d]) => [tour, d.reservas]),
+    { formatoValor: (v) => `${v} reservas` }
+  )
+
+  tituloSeccion(doc, 'Detalle por Tour', y + 4)
   autoTable(doc, {
-    startY: 74,
+    startY: y + 10,
     head: [['Tour', 'Reservas', 'Personas', 'Promedio pers. / reserva']],
     body: ranking.map(([tour, d]) => [tour, d.reservas, d.personas, (d.personas / d.reservas).toFixed(1)]),
     theme: 'striped',
-    headStyles: { fillColor: [15, 118, 110] },
+    headStyles: { fillColor: TEAL },
     margin: { left: 14, right: 14 },
   })
 

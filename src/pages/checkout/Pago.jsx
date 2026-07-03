@@ -54,10 +54,17 @@ export default function Pago() {
       // el comprobante (si es imagen) se guarda comprimido directo en el
       // documento — no tengo Firebase Storage en este proyecto, así que
       // reutilizo la misma técnica que las fotos de los tours. un PDF no se
-      // puede comprimir así, ahí solo guardo el nombre del archivo
+      // puede comprimir así, ahí solo guardo el nombre del archivo.
+      //
+      // OJO: esto solo aplica cuando de verdad está mandando el comprobante
+      // ("Ya Transferí"). Si le dio "Pagar más tarde", la reserva queda en
+      // pendiente y no debe guardar nada de lo que haya alcanzado a llenar
+      // en el formulario — si no, quedaría una reserva "pendiente" con un
+      // comprobante adjunto, como si ya lo hubiera mandado a revisión sin serlo
       let comprobanteUrl = null
       let comprobanteNombre = null
-      if (transferencia.comprobante) {
+      let referenciaTransferencia = null
+      if (estado === 'comprobante_pendiente' && transferencia.comprobante) {
         comprobanteNombre = transferencia.comprobante.name
         if (transferencia.comprobante.type.startsWith('image/')) {
           try {
@@ -69,25 +76,36 @@ export default function Pago() {
             return
           }
         }
+        referenciaTransferencia = transferencia.referencia || null
       }
+
+      // registro el cupo ANTES de crear la reserva: así, si otro grupo ya
+      // fijó la hora de salida de este tour ese día, uso esa hora real (no
+      // la que haya elegido esta persona) para que la reserva quede
+      // guardada con el dato correcto desde el principio
+      const horarioReal = await registrarOcupacion({
+        fecha: draft.fecha,
+        tourId: draft.tourId,
+        personas: draft.personas,
+        horario: draft.horario,
+      })
 
       await addDoc(collection(db, 'reservas'), {
         uid: auth.currentUser?.uid ?? null,
         tourId: draft.tourId,
         tourNombre: tour?.nombre ?? '',
         fecha: draft.fecha,
-        horario: draft.horario,
+        horario: horarioReal || draft.horario,
         personas: draft.personas,
         ...draft.cliente,
         total,
         metodoPago: 'transferencia',
-        referenciaTransferencia: transferencia.referencia || null,
+        referenciaTransferencia,
         comprobanteUrl,
         comprobanteNombre,
         estado,
         creado: serverTimestamp(),
       })
-      await registrarOcupacion({ fecha: draft.fecha, tourId: draft.tourId, personas: draft.personas })
 
       // guardo los datos del cliente (menos "notas", que es solo de esta
       // reserva) en su perfil para la próxima vez — por ejemplo el teléfono,

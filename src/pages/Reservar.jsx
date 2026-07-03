@@ -17,7 +17,7 @@ export default function Reservar() {
   const [params] = useSearchParams()
   const { tours, getTourById } = useTours()
   const { horas } = useHorarios()
-  const { fechaBloqueada, cupoRestante } = useDisponibilidad()
+  const { fechaBloqueada, cupoRestante, horarioFijado } = useDisponibilidad()
   const { perfil } = useAuth()
   const tourIdParam = params.get('tour')
   const personasIniciales = Number(params.get('personas')) || 2
@@ -78,6 +78,15 @@ export default function Reservar() {
   useEffect(() => {
     setPersonas((p) => Math.min(p, personasMax))
   }, [personasMax])
+
+  // si ese tour ya tiene gente reservada ese día, la lancha ya salió (o va a
+  // salir) a una hora fija — no se puede devolver por más gente a otra hora,
+  // así que cualquier grupo nuevo queda pegado a esa misma hora
+  const horaFija = fecha && tourId ? horarioFijado(fecha, tourId) : null
+
+  useEffect(() => {
+    if (horaFija) setHorario(horaFija)
+  }, [horaFija])
 
   const extras = tour ? Math.max(0, personas - tour.personasBase) : 0
   const total = tour ? tour.precioBase + extras * tour.precioPersonaAdicional : 0
@@ -160,19 +169,35 @@ export default function Reservar() {
 
                   <div className={`horarios ${intentoEnviar && !horario ? 'is-vacio' : ''}`}>
                     <span className="field-label">Horarios disponibles</span>
-                    <div className="horarios__list">
-                      {horas.map((h) => (
-                        <button
-                          key={h}
-                          type="button"
-                          className={`horario-chip ${horario === h ? 'is-selected' : ''}`}
-                          onClick={() => setHorario(h)}
-                        >
-                          🕐 {h}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="horarios__nota">Duración aproximada: {tour?.duracion}</p>
+                    {horaFija ? (
+                      <>
+                        <div className="horarios__list">
+                          <button type="button" className="horario-chip is-selected" disabled>
+                            🕐 {horaFija}
+                          </button>
+                        </div>
+                        <p className="horarios__nota">
+                          Ese día ya sale gente en este tour a las {horaFija} — la lancha no puede devolverse por más
+                          gente a otra hora, así que tu grupo se suma a esa misma salida.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <div className="horarios__list">
+                          {horas.map((h) => (
+                            <button
+                              key={h}
+                              type="button"
+                              className={`horario-chip ${horario === h ? 'is-selected' : ''}`}
+                              onClick={() => setHorario(h)}
+                            >
+                              🕐 {h}
+                            </button>
+                          ))}
+                        </div>
+                        <p className="horarios__nota">Duración aproximada: {tour?.duracion}</p>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

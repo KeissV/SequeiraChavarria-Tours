@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "seed": "node src/scripts/seedFirestore.js"
+    "seed": "node src/scripts/seedFirestore.js",
+    "seed:lanchas": "node src/scripts/seedFirestore.js --solo-lanchas"
   },
   "dependencies": {
     "firebase": "^11.0.0",

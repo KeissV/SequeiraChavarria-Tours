@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTours } from '../../context/ToursContext.jsx'
 import { useHorarios } from '../../context/HorariosContext.jsx'
+import { useLanchas } from '../../context/LanchasContext.jsx'
 import { CATEGORIAS_TOUR } from '../../data/adminTours.js'
 import {
   IconClock,
@@ -12,18 +13,22 @@ import {
   IconCheckCircle,
   IconClose,
   IconTrash,
+  IconBoat,
 } from '../../components/admin/AdminIcons.jsx'
 import './AdminTours.css'
 
 // gestión de tours: la grilla de tarjetas con cada tour, filtros por
-// categoría/estado, y el panel para administrar las horas de salida
-// compartidas entre todos los tours
+// categoría/estado, el panel para las horas de salida y el panel para
+// prender/apagar lanchas (por si alguna se daña y hay que sacarla de
+// servicio sin perder las demás)
 export default function AdminTours() {
   const { tours, toggleActivo, eliminarTour } = useTours()
   const { horas, agregarHora, quitarHora } = useHorarios()
+  const { lanchas, toggleActiva } = useLanchas()
   const navigate = useNavigate()
   const [panelHorariosAbierto, setPanelHorariosAbierto] = useState(false)
   const [nuevaHora, setNuevaHora] = useState('')
+  const [panelLanchasAbierto, setPanelLanchasAbierto] = useState(false)
   const [panelFiltroAbierto, setPanelFiltroAbierto] = useState(false)
   const [filtroCategoria, setFiltroCategoria] = useState('todas')
   const [filtroEstado, setFiltroEstado] = useState('todos')
@@ -72,6 +77,14 @@ export default function AdminTours() {
           >
             <IconClock />
             Horarios
+          </button>
+          <button
+            type="button"
+            className="btn-admin btn-admin--outline"
+            onClick={() => setPanelLanchasAbierto((v) => !v)}
+          >
+            <IconBoat />
+            Lanchas
           </button>
           <button type="button" className="btn-admin btn-admin--primary" onClick={() => navigate('/admin/tours/nuevo')}>
             <IconPlus />
@@ -156,6 +169,46 @@ export default function AdminTours() {
                 Agregar
               </button>
             </form>
+          </div>
+        </section>
+      )}
+
+      {panelLanchasAbierto && (
+        <section className="admin-card admin-horarios-panel">
+          <div className="admin-card__head">
+            <h3>Gestionar Lanchas</h3>
+            <button
+              type="button"
+              className="admin-horarios-panel__cerrar"
+              onClick={() => setPanelLanchasAbierto(false)}
+              aria-label="Cerrar"
+            >
+              <IconClose />
+            </button>
+          </div>
+          <div className="admin-card__body">
+            <p className="admin-horarios-panel__hint">
+              Si una lancha se daña o queda fuera de servicio, apagala aquí para que el sistema deje de asignarle
+              tours nuevos ese día. El cupo disponible baja automáticamente mientras esté apagada.
+            </p>
+            {lanchas.length === 0 && (
+              <span className="admin-horarios-panel__vacio">
+                Todavía no hay lanchas configuradas en la base de datos.
+              </span>
+            )}
+            {lanchas.map((lancha) => (
+              <div className="admin-toggle-row" key={lancha.id}>
+                <span>{lancha.nombre} {lancha.activa === false && '(fuera de servicio)'}</span>
+                <label className="admin-switch">
+                  <input
+                    type="checkbox"
+                    checked={lancha.activa !== false}
+                    onChange={() => toggleActiva(lancha.id)}
+                  />
+                  <span className="admin-switch__track" />
+                </label>
+              </div>
+            ))}
           </div>
         </section>
       )}

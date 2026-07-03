@@ -176,16 +176,6 @@ export function IconClose(props) {
   )
 }
 
-export function IconInfo(props) {
-  return (
-    <svg {...base} width="18" height="18" {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5.5" />
-      <path d="M12 8v.1" />
-    </svg>
-  )
-}
-
 export function IconDocument(props) {
   return (
     <svg {...base} width="30" height="30" {...props}>
@@ -241,16 +231,6 @@ export function IconBoat(props) {
   )
 }
 
-export function IconInfoSquare(props) {
-  return (
-    <svg {...base} width="17" height="17" {...props}>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
-      <path d="M12 11v5" />
-      <path d="M12 8v.1" />
-    </svg>
-  )
-}
-
 export function IconCard(props) {
   return (
     <svg {...base} width="17" height="17" {...props}>
@@ -285,15 +265,6 @@ export function IconTrash(props) {
       <path d="M9.5 7V4.8a1.3 1.3 0 0 1 1.3-1.3h2.4a1.3 1.3 0 0 1 1.3 1.3V7" />
       <path d="M6.3 7 7 19.2a1.8 1.8 0 0 0 1.8 1.7h6.4a1.8 1.8 0 0 0 1.8-1.7L17.7 7" />
       <path d="M10.3 11v6M13.7 11v6" />
-    </svg>
-  )
-}
-
-export function IconTag(props) {
-  return (
-    <svg {...base} width="16" height="16" {...props}>
-      <path d="M12.7 3.5H5.8A2.3 2.3 0 0 0 3.5 5.8v6.9c0 .6.2 1.2.7 1.6l8 8c.9.9 2.4.9 3.3 0l6-6c.9-.9.9-2.4 0-3.3l-8-8c-.4-.5-1-.7-1.6-.7Z" />
-      <path d="M8.3 8.3h.01" />
     </svg>
   )
 }

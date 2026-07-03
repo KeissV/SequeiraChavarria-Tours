@@ -158,11 +158,15 @@ const TOURS = [
 
 /**
  * Colección: lanchas
- * Capacidad máxima de 15 turistas por lancha.
+ * Cada una se puede desactivar desde el panel de admin (por ejemplo si se
+ * daña) para que ese día no se le asignen tours nuevos — ver
+ * context/LanchasContext.jsx. OJO: si volvés a correr este script, las dos
+ * quedan "activa: true" de nuevo, así que no lo corras después de haber
+ * desactivado una a mano sin querer perder ese cambio.
  */
 const LANCHAS = [
-  { id: 'lancha-001', nombre: 'Lancha 1', capacidadMaxima: 15, estado: 'activa' },
-  { id: 'lancha-002', nombre: 'Lancha 2', capacidadMaxima: 15, estado: 'activa' },
+  { id: 'lancha-001', nombre: 'Lancha 1', capacidadMaxima: 15, activa: true },
+  { id: 'lancha-002', nombre: 'Lancha 2', capacidadMaxima: 15, activa: true },
 ];
 
 /**
@@ -175,39 +179,29 @@ const HORARIOS_INICIALES = ['08:00 AM'];
 
 // ── función principal ─────────────────────────────────────────────────────────
 
+// si corrés "npm run seed:lanchas" (o "node src/scripts/seedFirestore.js
+// --solo-lanchas") me salto tours y horarios — sirve para recuperar solo la
+// colección lanchas sin pisar cambios que ya hiciste desde el panel de admin
+// (precios, promociones, horas agregadas, etc.), que el seed completo sí
+// resetearía a los valores de ejemplo de acá arriba.
+const soloLanchas = process.argv.includes('--solo-lanchas');
+
 async function seed() {
   console.log('Iniciando seed de Firestore...\n');
 
-  // tours
-  console.log('── Tours ──────────────────────────────');
-  for (const tour of TOURS) {
-    const { id, ...data } = tour;
-    await setDoc(doc(db, 'tours', id), data);
-    console.log(`  ✔  ${tour.nombre}`);
-  }
-
-  // lanchas
-  console.log('\n── Lanchas ────────────────────────────');
-  for (const lancha of LANCHAS) {
-    const { id, ...data } = lancha;
-    await setDoc(doc(db, 'lanchas', id), data);
-    console.log(`  ✔  ${lancha.nombre} (cap. ${lancha.capacidadMaxima})`);
-  }
-
-  // horarios de salida (compartidos por todos los tours)
-  console.log('\n── Horarios ────────────────────────────');
-  await setDoc(doc(db, 'horarios', 'general'), { horas: HORARIOS_INICIALES });
-  console.log(`  ✔  horarios/general  →  ${HORARIOS_INICIALES.join(', ')}`);
-
   // ── usuario administrador ───────────────────────────────────────────────
+  // esto va PRIMERO a propósito: las reglas de seguridad (firestore.rules)
+  // solo dejan escribir tours/lanchas/horarios si ya estás logueado como
+  // admin, así que si no inicio sesión antes de sembrar el resto, todo lo
+  // demás revienta con "permission-denied".
   // la contraseña la recibe y encripta Firebase Auth, NUNCA se guarda en
   // Firestore. el documento usuarios/{uid} usa el UID de Firebase Auth como
   // ID (no la cédula), igual que el resto de la app.
   // ⚠️  ojo con subir este archivo con credenciales reales a un repo público
-  console.log('\n── Admin ────────────────────────────');
+  console.log('── Admin ────────────────────────────');
 
   const ADMIN_EMAIL    = 'sequeirachavarriatourscacao@gmail.com';
-  const ADMIN_PASSWORD = 'cacao1999';
+  const ADMIN_PASSWORD = 'Cacao#2005';
   const ADMIN_CEDULA   = '604500960';
 
   let adminUid;
@@ -225,22 +219,48 @@ async function seed() {
     }
   }
 
-  const ahora = Timestamp.now();
+  // en modo "solo lanchas" no toco el perfil del admin — ya existe, y no
+  // hace falta reescribirlo solo para poder loguearme
+  if (!soloLanchas) {
+    const ahora = Timestamp.now();
+    await setDoc(doc(db, 'usuarios', adminUid), {
+      uid: adminUid,
+      correo: ADMIN_EMAIL,
+      nombre: 'Admin',
+      cedula: ADMIN_CEDULA,
+      tipoCedula: 'cedula', // 'cedula' | 'dimex' | 'pasaporte'
+      telefono: '',
+      rol: 'admin', // 'cliente' | 'admin'
+      fechaRegistro: ahora,
+      ultimoAcceso: ahora,
+    }, { merge: true });
+    console.log(`  ✔  Perfil guardado en usuarios/${adminUid}`);
+  }
 
-  await setDoc(doc(db, 'usuarios', adminUid), {
-    uid: adminUid,
-    correo: ADMIN_EMAIL,
-    nombre: 'Admin',
-    apellidos: 'Sequeira Chavarría',
-    cedula: ADMIN_CEDULA,
-    tipoCedula: 'cedula', // 'cedula' | 'dimex' | 'pasaporte'
-    telefono: '',
-    nacionalidad: 'Costa Rica',
-    rol: 'admin', // 'cliente' | 'admin'
-    fechaRegistro: ahora,
-    ultimoAcceso: ahora,
-  });
-  console.log(`  ✔  Perfil guardado en usuarios/${adminUid}`);
+  if (!soloLanchas) {
+    // tours
+    console.log('\n── Tours ──────────────────────────────');
+    for (const tour of TOURS) {
+      const { id, ...data } = tour;
+      await setDoc(doc(db, 'tours', id), data);
+      console.log(`  ✔  ${tour.nombre}`);
+    }
+  }
+
+  // lanchas
+  console.log('\n── Lanchas ────────────────────────────');
+  for (const lancha of LANCHAS) {
+    const { id, ...data } = lancha;
+    await setDoc(doc(db, 'lanchas', id), data);
+    console.log(`  ✔  ${lancha.nombre} (cap. ${lancha.capacidadMaxima})`);
+  }
+
+  if (!soloLanchas) {
+    // horarios de salida (compartidos por todos los tours)
+    console.log('\n── Horarios ────────────────────────────');
+    await setDoc(doc(db, 'horarios', 'general'), { horas: HORARIOS_INICIALES });
+    console.log(`  ✔  horarios/general  →  ${HORARIOS_INICIALES.join(', ')}`);
+  }
 
   // cierro la conexión, esperando a que todas las escrituras lleguen al servidor
   await terminate(db);

@@ -20,7 +20,6 @@ export async function ensureUserProfile(user, datos = {}) {
     tipoCedula: datos.tipoCedula || 'cedula',
     correo: user.email || '',
     telefono: datos.telefono || '',
-    nacionalidad: datos.nacionalidad || '',
     rol: 'cliente',
     fechaRegistro: serverTimestamp(),
     ultimoAcceso: serverTimestamp(),

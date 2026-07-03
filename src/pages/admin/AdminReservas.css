@@ -6,6 +6,10 @@
   gap: 24px;
 }
 
+.admin-reservas__reembolso-tag {
+  margin-left: 8px;
+}
+
 /* ---------- Tabla -> tarjetas apiladas en móvil ---------- */
 @media (max-width: 760px) {
   .admin-reservas .admin-table-wrap {

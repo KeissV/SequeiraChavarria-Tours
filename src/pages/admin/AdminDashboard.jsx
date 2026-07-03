@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAdminReservas } from '../../context/AdminReservasContext.jsx'
+import { useLanchas } from '../../context/LanchasContext.jsx'
 import { ESTADO_INFO } from '../../data/adminReservas.js'
 import { montoRealDeReserva } from '../../utils/reportes.js'
 import {
@@ -9,6 +10,7 @@ import {
   IconFlag,
   IconCalendar,
   IconDollar,
+  IconClock,
 } from '../../components/admin/AdminIcons.jsx'
 import './AdminDashboard.css'
 
@@ -18,14 +20,22 @@ function hoyISO() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-// cantidad de lanchas disponibles por día (ver src/scripts/seedFirestore.js),
-// solo la uso acá para mostrar "X / máximo" tours del día
-const LANCHAS_DISPONIBLES = 2
+// "AAAA-MM" de cuándo se HIZO la reserva (campo "creado", un Timestamp de
+// Firestore), no de la fecha del tour. los ingresos de un mes son la plata
+// que entró ese mes, sin importar para cuándo haya quedado agendado el tour
+function mesDeCreacion(reserva) {
+  const fecha = reserva.creado?.toDate ? reserva.creado.toDate() : null
+  if (!fecha) return null
+  return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`
+}
 
 // panel principal del admin: tarjetas con los números del día/mes, los
 // próximos tours agendados, y el gráfico de ingresos por tour
 export default function AdminDashboard() {
   const { reservas } = useAdminReservas()
+  // cuántas lanchas hay activas ahora mismo (si alguna está apagada por daño,
+  // esto baja solo) — lo uso para el "Máximo diario" de la tarjeta de Tours de Hoy
+  const { numActivas } = useLanchas()
   const navigate = useNavigate()
   const hoy = hoyISO()
   const mesActual = hoy.slice(0, 7)
@@ -45,22 +55,31 @@ export default function AdminDashboard() {
     const toursHoy = reservas.filter((r) => r.fecha === hoy && r.estado !== 'cancelada').length
     const proximos = reservas.filter((r) => r.fecha >= hoy && r.estado !== 'cancelada').length
     const ingresosMes = reservas
-      .filter((r) => r.fecha?.startsWith(mesActual))
+      .filter((r) => mesDeCreacion(r) === mesActual)
       .reduce((sum, r) => sum + montoRealDeReserva(r), 0)
+    // cancelaciones a las que les toca reembolso y todavía no marqué como
+    // devuelto — para no perder la cuenta de a quién le debo plata
+    const reembolsosPendientes = reservas.filter(
+      (r) => r.estado === 'cancelada' && r.reembolsoPorcentaje > 0 && !r.reembolsoProcesado
+    ).length
 
-    return { pendientes, confirmadas, toursHoy, proximos, ingresosMes }
+    return { pendientes, confirmadas, toursHoy, proximos, ingresosMes, reembolsosPendientes }
   }, [reservas, hoy, mesActual])
 
+  // el desglose de "Ingresos por Tour" tiene que sumar lo mismo que
+  // "Ingresos del Mes" (mismo criterio: mes en que se hizo la reserva), para
+  // que las dos tarjetas cuadren entre sí
   const ingresosPorTour = useMemo(() => {
     const porTour = new Map()
     reservas.forEach((r) => {
+      if (mesDeCreacion(r) !== mesActual) return
       const monto = montoRealDeReserva(r)
       if (monto <= 0) return
       const nombre = r.tourNombre || 'Otro'
       porTour.set(nombre, (porTour.get(nombre) || 0) + monto)
     })
     return [...porTour.entries()].map(([tour, monto]) => ({ tour, monto })).sort((a, b) => b.monto - a.monto)
-  }, [reservas])
+  }, [reservas, mesActual])
 
   const maxIngreso = Math.max(1, ...ingresosPorTour.map((i) => i.monto))
 
@@ -70,11 +89,12 @@ export default function AdminDashboard() {
     {
       label: 'Tours de Hoy',
       valor: stats.toursHoy,
-      nota: `Máximo diario: ${LANCHAS_DISPONIBLES}`,
+      nota: `Máximo diario: ${numActivas}`,
       icon: IconFlag,
       tono: 'gray',
     },
     { label: 'Próximos', valor: stats.proximos, icon: IconCalendar, tono: 'teal-outline' },
+    { label: 'Reembolsos Pendientes', valor: stats.reembolsosPendientes, icon: IconClock, tono: 'red' },
   ]
 
   return (
@@ -156,7 +176,7 @@ export default function AdminDashboard() {
 
         <aside className="admin-card admin-dashboard__ingresos">
           <div className="admin-card__head">
-            <h3>Ingresos por Tour</h3>
+            <h3>Ingresos por Tour (Este Mes)</h3>
           </div>
           <div className="admin-ingresos-list">
             {ingresosPorTour.map((item) => (
@@ -174,9 +194,12 @@ export default function AdminDashboard() {
               </div>
             ))}
 
-            {ingresosPorTour.length === 0 && <p className="admin-ingresos-nota">Todavía no hay reservas pagadas.</p>}
+            {ingresosPorTour.length === 0 && <p className="admin-ingresos-nota">Todavía no hay reservas pagadas este mes.</p>}
           </div>
-          <p className="admin-ingresos-nota">Incluye reservas confirmadas y canceladas que retuvieron parte o todo el pago</p>
+          <p className="admin-ingresos-nota">
+            Reservas hechas este mes, confirmadas o canceladas que retuvieron parte o todo el pago. Se cuenta por
+            cuándo se reservó, no por la fecha del tour.
+          </p>
         </aside>
       </div>
     </div>

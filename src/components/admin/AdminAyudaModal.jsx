@@ -49,9 +49,11 @@ export default function AdminAyudaModal({ open, onCerrar }) {
           <section className="admin-ayuda__seccion">
             <h3>Cupos y lanchas</h3>
             <ul>
-              <li>Hay 2 lanchas, con capacidad para 15 personas cada una.</li>
-              <li>Un mismo tour puede usar las dos lanchas si la primera se llena.</li>
-              <li>Un tercer tour distinto no puede salir ese día si las dos lanchas ya están ocupadas.</li>
+              <li>Cada lancha activa tiene capacidad para 15 personas.</li>
+              <li>Un mismo tour puede usar más de una lancha si la primera se llena.</li>
+              <li>Un tour distinto no puede salir ese día si ya no quedan lanchas activas libres.</li>
+              <li>La hora de salida queda fija con el primer grupo que reserva ese tour ese día — la lancha no se devuelve por más gente a otra hora.</li>
+              <li>Si una lancha se daña, apagala desde "Lanchas" en Gestión de Tours: el cupo del día baja solo, sin tocar nada más.</li>
             </ul>
           </section>
 
