@@ -6,16 +6,16 @@ import { useHorarios } from '../../context/HorariosContext.jsx'
 import { useDisponibilidad } from '../../context/DisponibilidadContext.jsx'
 import { registrarOcupacion } from '../../utils/disponibilidad.js'
 import { calcularMontoTour } from '../../data/adminTours.js'
-import { IconArrowLeft, IconUser, IconBoat, IconCard } from '../../components/admin/AdminIcons.jsx'
+import BookingCalendar from '../../components/tours/BookingCalendar.jsx'
+import { IconArrowLeft, IconUser, IconBoat, IconDollar } from '../../components/admin/AdminIcons.jsx'
+import '../../styles/booking-shared.css'
 import './AdminNuevaReserva.css'
 
-const METODOS_PAGO = ['Transferencia', 'SINPE Móvil', 'Tarjeta', 'Efectivo']
+const METODOS_PAGO = ['Transferencia', 'SINPE Móvil', 'Efectivo']
 
-function hoyISO() {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
+// formulario para que el admin registre a mano una reserva (cliente que
+// llama o llega directo), usando el mismo calendario y las mismas reglas de
+// cupo que el flujo normal del cliente
 export default function AdminNuevaReserva() {
   const navigate = useNavigate()
   const { agregarReserva } = useAdminReservas()
@@ -44,8 +44,8 @@ export default function AdminNuevaReserva() {
 
   const cambiarTour = (tourId) => setForm((prev) => ({ ...prev, tourId }))
 
-  // Capacidad máxima de una lancha (ver src/scripts/seedFirestore.js), o el
-  // cupo real que le queda a ese tour en esa fecha si ya hay algo reservado.
+  // capacidad máxima de una lancha (ver src/scripts/seedFirestore.js), o el
+  // cupo real que le queda a ese tour esa fecha si ya hay algo reservado
   const personasMax = form.fecha ? cupoRestante(form.fecha, form.tourId) || 15 : 15
 
   const handleSubmit = async (e) => {
@@ -153,36 +153,33 @@ export default function AdminNuevaReserva() {
             <IconBoat /> Detalles del Tour
           </div>
           <div className="admin-card__body">
-            <div className="admin-field-row">
-              <div className="admin-field">
-                <label htmlFor="tour">Seleccionar Tour</label>
-                <select id="tour" value={form.tourId} onChange={(e) => cambiarTour(e.target.value)}>
-                  {tours.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.nombre}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="admin-field">
-                <label htmlFor="fecha">Fecha</label>
-                <input
-                  id="fecha"
-                  type="date"
-                  min={hoyISO()}
-                  value={form.fecha}
-                  onChange={(e) => actualizar('fecha', e.target.value)}
-                  required
-                />
-                {form.fecha && (
-                  <span className="admin-monto-nota">
-                    {fechaBloqueada(form.fecha, form.tourId)
-                      ? 'Ese día ya no admite este tour (sin cupo o sin lanchas libres).'
-                      : `Cupo restante ese día para este tour: ${cupoRestante(form.fecha, form.tourId)}`}
-                  </span>
-                )}
-              </div>
+            <div className="admin-field">
+              <label htmlFor="tour">Seleccionar Tour</label>
+              <select id="tour" value={form.tourId} onChange={(e) => cambiarTour(e.target.value)}>
+                {tours.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.nombre}
+                  </option>
+                ))}
+              </select>
             </div>
+
+            <div className="admin-field">
+              <label>Fecha</label>
+              <BookingCalendar
+                fecha={form.fecha}
+                onChange={(f) => actualizar('fecha', f)}
+                tourId={form.tourId}
+                fechaBloqueada={fechaBloqueada}
+                className="admin-nueva-reserva__calendario"
+              />
+              {form.fecha && (
+                <span className="admin-monto-nota">
+                  Cupo restante ese día para este tour: {cupoRestante(form.fecha, form.tourId)}
+                </span>
+              )}
+            </div>
+
             <div className="admin-field-row">
               <div className="admin-field">
                 <label htmlFor="hora">Hora</label>
@@ -222,7 +219,7 @@ export default function AdminNuevaReserva() {
 
         <section className="admin-card">
           <div className="admin-card__section-title">
-            <IconCard /> Detalles de Pago
+            <IconDollar /> Detalles de Pago
           </div>
           <div className="admin-card__body">
             <div className="admin-field-row">

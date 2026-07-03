@@ -1,5 +1,7 @@
 import './Footer.css'
 
+// pie de página del sitio de clientes: se repite en todas las páginas a
+// través de MainLayout.jsx
 export default function Footer() {
   const year = new Date().getFullYear()
 

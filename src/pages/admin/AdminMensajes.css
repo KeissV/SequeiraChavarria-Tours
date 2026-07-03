@@ -6,6 +6,21 @@
   gap: 22px;
 }
 
+.admin-mensajes__filtro {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.admin-mensaje__badge {
+  flex-shrink: 0;
+}
+
 .admin-mensajes__lista {
   display: flex;
   flex-direction: column;

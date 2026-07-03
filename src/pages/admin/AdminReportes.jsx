@@ -1,25 +1,69 @@
 import { useState } from 'react'
 import { useTours } from '../../context/ToursContext.jsx'
+import { useAdminReservas } from '../../context/AdminReservasContext.jsx'
+import { generarReporteFinanciero, generarReporteEstadisticas } from '../../utils/reportes.js'
 import { IconCard, IconBarChart, IconDocument } from '../../components/admin/AdminIcons.jsx'
 import './AdminReportes.css'
 
-const METODOS_PAGO = ['Todos los métodos', 'Transferencia', 'SINPE Móvil', 'Tarjeta', 'Efectivo']
+const METODOS_PAGO = ['Todos los métodos', 'Transferencia', 'SINPE Móvil', 'Efectivo']
 
+// pantalla de reportes: dos formularios de filtros (financiero y
+// estadísticas) que arman y descargan un PDF con utils/reportes.js
 export default function AdminReportes() {
   const { tours } = useTours()
+  const { reservas } = useAdminReservas()
   const opcionesTour = ['Todos los tours', ...tours.map((t) => t.nombre)]
 
   const [financiero, setFinanciero] = useState({ mesAno: '', tipoTour: opcionesTour[0], metodoPago: METODOS_PAGO[0] })
   const [estadisticas, setEstadisticas] = useState({ mesAno: '', tipoTour: opcionesTour[0] })
+  const [generandoFinanciero, setGenerandoFinanciero] = useState(false)
+  const [generandoEstadisticas, setGenerandoEstadisticas] = useState(false)
+  const [errorFinanciero, setErrorFinanciero] = useState('')
+  const [errorEstadisticas, setErrorEstadisticas] = useState('')
 
-  // Cuando se conecte Firestore, estos handlers armarán el query con los
-  // filtros seleccionados y generarán el PDF a partir del resultado.
-  const exportarFinanciero = (e) => {
+  const exportarFinanciero = async (e) => {
     e.preventDefault()
+    if (!financiero.mesAno) {
+      setErrorFinanciero('Seleccioná un mes para generar el reporte.')
+      return
+    }
+    setErrorFinanciero('')
+    setGenerandoFinanciero(true)
+    try {
+      await generarReporteFinanciero({
+        reservas,
+        mesAno: financiero.mesAno,
+        tipoTour: financiero.tipoTour,
+        metodoPago: financiero.metodoPago,
+      })
+    } catch (err) {
+      console.error('Error al generar el reporte financiero:', err)
+      setErrorFinanciero('No se pudo generar el PDF. Intenta de nuevo.')
+    } finally {
+      setGenerandoFinanciero(false)
+    }
   }
 
-  const exportarEstadisticas = (e) => {
+  const exportarEstadisticas = async (e) => {
     e.preventDefault()
+    if (!estadisticas.mesAno) {
+      setErrorEstadisticas('Seleccioná un mes para generar el reporte.')
+      return
+    }
+    setErrorEstadisticas('')
+    setGenerandoEstadisticas(true)
+    try {
+      await generarReporteEstadisticas({
+        reservas,
+        mesAno: estadisticas.mesAno,
+        tipoTour: estadisticas.tipoTour,
+      })
+    } catch (err) {
+      console.error('Error al generar las estadísticas:', err)
+      setErrorEstadisticas('No se pudo generar el PDF. Intenta de nuevo.')
+    } finally {
+      setGenerandoEstadisticas(false)
+    }
   }
 
   return (
@@ -83,9 +127,11 @@ export default function AdminReportes() {
             </select>
           </div>
 
-          <button type="submit" className="btn-admin btn-admin--primary btn-admin--block">
+          {errorFinanciero && <p className="form-note form-note--error">{errorFinanciero}</p>}
+
+          <button type="submit" className="btn-admin btn-admin--primary btn-admin--block" disabled={generandoFinanciero}>
             <IconDocument width="17" height="17" />
-            Exportar PDF
+            {generandoFinanciero ? 'Generando…' : 'Exportar PDF'}
           </button>
         </form>
 
@@ -125,9 +171,11 @@ export default function AdminReportes() {
             </select>
           </div>
 
-          <button type="submit" className="btn-admin btn-admin--primary btn-admin--block">
+          {errorEstadisticas && <p className="form-note form-note--error">{errorEstadisticas}</p>}
+
+          <button type="submit" className="btn-admin btn-admin--primary btn-admin--block" disabled={generandoEstadisticas}>
             <IconDocument width="17" height="17" />
-            Exportar PDF
+            {generandoEstadisticas ? 'Generando…' : 'Exportar PDF'}
           </button>
         </form>
       </div>

@@ -1,3 +1,6 @@
+// conecta la app con mi proyecto de Firebase (sequeirachavarriatours2026).
+// de acá salen "db" (Firestore, la base de datos) y "auth" (inicio de
+// sesión), que se importan en todo el proyecto en vez de repetir esto
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";

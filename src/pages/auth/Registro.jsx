@@ -8,6 +8,7 @@ import { IconUser, IconId, IconMail, IconLock, IconGoogle, IconArrowRight } from
 import registerHero from '../../assets/images/auth/register-hero.jpg'
 import '../../components/auth/AuthForm.css'
 
+// pantalla para crear una cuenta nueva, con correo/contraseña o con Google
 export default function Registro() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -27,8 +28,8 @@ export default function Registro() {
     setError('')
     try {
       const credenciales = await createUserWithEmailAndPassword(auth, form.correo, form.clave)
-      // Guardamos el nombre en el perfil de Firebase Auth para poder
-      // saludar al cliente y mostrar sus iniciales en el navbar.
+      // guardo el nombre en el perfil de Firebase Auth para poder saludarlo
+      // y mostrar sus iniciales en el navbar
       await updateProfile(credenciales.user, { displayName: form.nombre })
       await ensureUserProfile(credenciales.user, { nombre: form.nombre, cedula: form.cedula })
       navigate(from, { replace: true })

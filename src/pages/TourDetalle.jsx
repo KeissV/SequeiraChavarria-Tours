@@ -3,15 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTours } from '../context/ToursContext.jsx'
 import { useDisponibilidad } from '../context/DisponibilidadContext.jsx'
 import QuantityStepper from '../components/tours/QuantityStepper.jsx'
+import BookingCalendar from '../components/tours/BookingCalendar.jsx'
 import ConfirmModal from '../components/common/ConfirmModal.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { guardarBorrador, leerBorrador } from '../utils/reservaDraft.js'
 import './TourDetalle.css'
-
-function hoyISO() {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
 
 const badgeClass = {
   Aventura: 'badge--aventura',
@@ -20,7 +16,7 @@ const badgeClass = {
   Popular: 'badge--popular',
 }
 
-// Fijas por diseño: aplican igual a cualquier tour, no vienen de Firestore.
+// son fijas, aplican igual para cualquier tour — no vienen de Firestore
 const RECOMENDACIONES_GENERALES = [
   { icono: 'sun', titulo: 'Bloqueador solar', texto: 'El sol del golfo pega fuerte incluso con nubes.' },
   { icono: 'hat', titulo: 'Ropa ligera y gorra', texto: 'Vestite fresco y protegido para estar varias horas al aire libre.' },
@@ -56,6 +52,8 @@ const iconos = {
   ),
 }
 
+// página de un tour individual: toda la info, galería, recomendaciones, y
+// la tarjeta lateral donde el cliente elige fecha/personas antes de reservar
 export default function TourDetalle() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -64,8 +62,8 @@ export default function TourDetalle() {
   const { fechaBloqueada, cupoRestante } = useDisponibilidad()
   const tour = getTourById(id)
 
-  // Si ya había empezado a reservar este mismo tour (y volvió con "atrás"
-  // desde /reservar), recuperamos la fecha/personas que había elegido.
+  // si ya había empezado a reservar este mismo tour (volvió con "atrás"
+  // desde /reservar), recupero la fecha/personas que había elegido
   const [fecha, setFecha] = useState(() => {
     const borrador = leerBorrador()
     return borrador?.tourId === id ? borrador.fecha || '' : ''
@@ -77,10 +75,10 @@ export default function TourDetalle() {
   const [destinoPendiente, setDestinoPendiente] = useState(null)
   const [errorFecha, setErrorFecha] = useState('')
 
-  // Solo hay 2 lanchas: si la fecha ya tiene 2 tours distintos reservados
-  // (y este no es ninguno de esos 2) o ya no le queda cupo a este tour ese
-  // día, no se puede reservar ahí. Mientras no haya fecha, se permite subir
-  // hasta la capacidad de una lancha (15).
+  // solo hay 2 lanchas: si la fecha ya tiene 2 tours distintos reservados
+  // (y este no es ninguno de los dos) o ya no le queda cupo a este tour ese
+  // día, no se puede reservar ahí. mientras no elija fecha, dejo subir hasta
+  // la capacidad de una lancha (15)
   const personasMax = fecha && tour ? cupoRestante(fecha, tour.id) || 15 : 15
 
   useEffect(() => {
@@ -128,9 +126,8 @@ export default function TourDetalle() {
       return
     }
     const destino = `/reservar?tour=${tour.id}&fecha=${fecha}&personas=${personas}`
-    // Solo los usuarios con sesión iniciada pueden reservar. Si no hay
-    // sesión, avisamos por qué antes de mandarlo a iniciar sesión, y
-    // recordamos a dónde volver una vez inicie.
+    // solo se puede reservar con sesión iniciada. si no hay sesión, aviso
+    // por qué antes de mandarlo a iniciar sesión, y guardo a dónde volver
     if (!user) {
       setDestinoPendiente(destino)
       return
@@ -236,17 +233,16 @@ export default function TourDetalle() {
                 </div>
               </div>
 
-              <label className="booking-card__field">
+              <div className="booking-card__field">
                 Fecha del tour
-                <input
-                  type="date"
-                  required
-                  min={hoyISO()}
-                  value={fecha}
+                <BookingCalendar
+                  fecha={fecha}
+                  onChange={handleFechaChange}
+                  tourId={tour.id}
+                  fechaBloqueada={fechaBloqueada}
                   className={errorFecha && !fecha ? 'is-vacio' : ''}
-                  onChange={(e) => handleFechaChange(e.target.value)}
                 />
-              </label>
+              </div>
               {errorFecha && <p className="form-note form-note--error">{errorFecha}</p>}
 
               <div className="booking-card__field">

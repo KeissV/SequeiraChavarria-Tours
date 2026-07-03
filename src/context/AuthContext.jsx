@@ -12,12 +12,12 @@ const AuthContext = createContext({
   logout: async () => {},
 })
 
-// Provee el estado de sesión (usuario de Firebase Auth) y su perfil de
-// Firestore (usuarios/{uid}, incluye el rol) a toda la app. Mientras
-// "loading" es true no sabemos aún si hay sesión, así que las rutas
-// protegidas esperan antes de decidir si redirigen a /login. "perfilLoading"
-// distingue "todavía no llegó el perfil" de "el usuario no tiene perfil",
-// para que AdminRoute no redirija de más apenas se recarga la página.
+// esto le da el estado de sesión (usuario de Firebase Auth) y su perfil de
+// Firestore (usuarios/{uid}, con el rol adentro) a toda la app. mientras
+// "loading" es true todavía no sé si hay sesión o no, así que las rutas
+// protegidas esperan antes de mandar a /login. "perfilLoading" separa
+// "todavía no llegó el perfil" de "no tiene perfil", para que AdminRoute no
+// redirija de más apenas se recarga la página
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [perfil, setPerfil] = useState(null)
@@ -55,6 +55,7 @@ export function AuthProvider({ children }) {
     return unsubscribe
   }, [user])
 
+  // cierra la sesión de Firebase Auth
   const logout = () => signOut(auth)
 
   return (
@@ -66,6 +67,7 @@ export function AuthProvider({ children }) {
   )
 }
 
+// atajo para leer el usuario, el perfil y el rol desde cualquier componente
 export function useAuth() {
   return useContext(AuthContext)
 }

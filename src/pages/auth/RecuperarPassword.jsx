@@ -6,6 +6,8 @@ import { IconMail, IconArrowLeft, IconLockRefresh } from '../../components/auth/
 import '../../components/auth/AuthForm.css'
 import './RecuperarPassword.css'
 
+// pantalla de "olvidé mi contraseña": le pide el correo y Firebase Auth se
+// encarga de mandarle el enlace para cambiarla (yo no manejo contraseñas)
 export default function RecuperarPassword() {
   const [correo, setCorreo] = useState('')
   const [status, setStatus] = useState('idle')

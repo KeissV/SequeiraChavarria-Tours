@@ -444,6 +444,11 @@
   flex: 1;
 }
 
+.admin-filtro-panel__limpiar {
+  align-self: flex-end;
+  white-space: nowrap;
+}
+
 .admin-filtro-panel__campo input,
 .admin-filtro-panel__campo select {
   border: 1.5px solid var(--border);

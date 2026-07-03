@@ -1,8 +1,8 @@
 import './ConfirmModal.css'
 
-// Modal genérico de confirmación, con el mismo estilo de botones (.btn) que
-// el resto del sitio. Se usa, por ejemplo, para avisar "necesitás iniciar
-// sesión" antes de mandar a la persona a /login.
+// modal genérico de confirmación, con el mismo estilo de botones (.btn) del
+// resto del sitio. lo uso por ejemplo para avisar "necesitás iniciar sesión"
+// antes de mandar a la persona a /login
 export default function ConfirmModal({
   open,
   title,
@@ -26,9 +26,11 @@ export default function ConfirmModal({
         <h2 id="confirm-modal-title">{title}</h2>
         <p>{message}</p>
         <div className="confirm-modal__actions">
-          <button type="button" className="btn btn-outline" onClick={onCancel}>
-            {cancelLabel}
-          </button>
+          {onCancel && (
+            <button type="button" className="btn btn-outline" onClick={onCancel}>
+              {cancelLabel}
+            </button>
+          )}
           <button type="button" className="btn btn-primary" onClick={onConfirm}>
             {confirmLabel}
           </button>

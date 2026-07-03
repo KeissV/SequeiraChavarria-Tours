@@ -1,13 +1,13 @@
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db } from '../firebase.js'
 
-// Crea (o completa) el documento usuarios/{uid} la primera vez que una
-// cuenta de Firebase Auth aparece en la app: al registrarse con
-// correo/contraseña (con los datos del formulario) o al entrar/registrarse
-// con Google (donde no hay formulario previo, así que se usa lo que
-// Google ya sabe). Nunca pisa un perfil existente ni permite asignar
-// rol "admin" desde el cliente. Devuelve true si creó un perfil nuevo,
-// para que el que llama sepa si le falta pedir la cédula (p. ej. Google).
+// crea (o completa) usuarios/{uid} la primera vez que una cuenta de Firebase
+// Auth aparece en la app: al registrarse con correo/contraseña (uso los
+// datos del formulario) o al entrar con Google (ahí no hay formulario
+// previo, así que uso lo que Google ya tiene). nunca pisa un perfil que ya
+// existe, ni deja asignar rol "admin" desde el cliente. devuelve true si
+// creó un perfil nuevo, para que quien llame sepa si hay que pedir la
+// cédula (típico caso: Google)
 export async function ensureUserProfile(user, datos = {}) {
   const ref = doc(db, 'usuarios', user.uid)
   const existente = await getDoc(ref)
@@ -28,8 +28,8 @@ export async function ensureUserProfile(user, datos = {}) {
   return true
 }
 
-// Lee el rol de usuarios/{uid} justo después de iniciar sesión, para poder
-// decidir a dónde mandar a la persona (panel de admin vs sitio de clientes).
+// lee el rol de usuarios/{uid} justo después del login, para saber a dónde
+// mandar a la persona (panel de admin o sitio normal de clientes)
 export async function fetchUserRole(uid) {
   const snapshot = await getDoc(doc(db, 'usuarios', uid))
   return snapshot.exists() ? snapshot.data().rol : null

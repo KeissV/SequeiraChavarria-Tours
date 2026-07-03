@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { limpiarBorrador } from '../../utils/reservaDraft.js'
+import NotifBell from './NotifBell.jsx'
 import './Navbar.css'
 
 const linksBase = [
@@ -21,14 +22,14 @@ export default function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
-  // Cierra el menú móvil al cambiar el tamaño de pantalla a desktop
+  // cierra el menú móvil si agrandan la ventana a tamaño desktop
   useEffect(() => {
     const onResize = () => window.innerWidth > 860 && setOpen(false)
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  // Cierra el menú de usuario al hacer clic afuera
+  // cierra el menú de usuario si le dan clic afuera
   useEffect(() => {
     const onClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false)
@@ -52,7 +53,7 @@ export default function Navbar() {
     navigate('/')
   }
 
-  // Con sesión iniciada se agrega "Mis Reservas" entre Tours y Nosotros
+  // con sesión iniciada agrego "Mis Reservas" entre Tours y Nosotros
   const links = user ? [...linksBase, { to: '/mis-reservas', label: 'Mis Reservas' }, ...linksFin] : [...linksBase, ...linksFin]
 
   return (
@@ -93,12 +94,7 @@ export default function Navbar() {
 
           {user && (
             <div className="navbar__session navbar__session--mobile">
-              <button type="button" className="navbar__bell" aria-label="Notificaciones">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M6 8a6 6 0 0 1 12 0c0 3.5 1 5 2 6H4c1-1 2-2.5 2-6Z" />
-                  <path d="M9.5 18a2.5 2.5 0 0 0 5 0" />
-                </svg>
-              </button>
+              <NotifBell />
               <button type="button" className="navbar__logout-mobile" onClick={handleLogout}>
                 Cerrar sesión
               </button>
@@ -108,12 +104,7 @@ export default function Navbar() {
 
         {user && (
           <div className="navbar__session navbar__session--desktop" ref={menuRef}>
-            <button type="button" className="navbar__bell" aria-label="Notificaciones">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 8a6 6 0 0 1 12 0c0 3.5 1 5 2 6H4c1-1 2-2.5 2-6Z" />
-                <path d="M9.5 18a2.5 2.5 0 0 0 5 0" />
-              </svg>
-            </button>
+            <NotifBell />
 
             <button
               type="button"

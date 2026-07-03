@@ -39,11 +39,13 @@ const reasons = [
   },
 ]
 
+// página de inicio del sitio: banner grande, los primeros 4 tours activos
+// (sin contar promociones), y las secciones de "por qué elegirnos" y "CTA"
 export default function Home() {
   const { tours } = useTours()
   const toursActivos = tours.filter((t) => t.activo !== false && !t.promocion).slice(0, 4)
 
-  // Volver al inicio sí reinicia cualquier reserva a medio hacer.
+  // si vuelve al inicio, ahí sí se reinicia cualquier reserva a medio hacer
   useEffect(() => {
     limpiarBorrador()
   }, [])

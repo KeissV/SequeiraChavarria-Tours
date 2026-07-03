@@ -8,12 +8,14 @@ import { IconMail, IconLock, IconEye, IconEyeOff, IconGoogle, IconArrowRight } f
 import loginHero from '../../assets/images/auth/login-hero.jpg'
 import '../../components/auth/AuthForm.css'
 
+// pantalla de inicio de sesión: correo/contraseña o Google, y después manda
+// a cada quien a donde le corresponde según su rol
 export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
-  // Si llegamos aquí porque intentamos reservar sin sesión, ProtectedRoute
-  // o TourDetalle nos pasan "from" para volver justo a donde estábamos
-  // (el aviso de "necesitás iniciar sesión" ya se mostró antes de llegar acá).
+  // si llegó acá porque intentó reservar sin sesión, ProtectedRoute o
+  // TourDetalle mandan "from" para volver justo a donde estaba (el aviso de
+  // "necesitás iniciar sesión" ya se mostró antes de llegar acá)
   const from = location.state?.from || '/'
   const [form, setForm] = useState({ correo: '', clave: '' })
   const [showPassword, setShowPassword] = useState(false)
@@ -25,8 +27,8 @@ export default function Login() {
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
-  // Si el rol es admin, lo mandamos al panel (salvo que ya viniera de
-  // camino a una ruta de /admin específica, en cuyo caso respetamos esa).
+  // si el rol es admin lo mando al panel (salvo que ya viniera de camino a
+  // una ruta de /admin específica, ahí respeto esa)
   const destinoSegunRol = (rol) => {
     if (rol === 'admin') return from.startsWith('/admin') ? from : '/admin'
     return from

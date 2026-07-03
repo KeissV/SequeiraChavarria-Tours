@@ -18,6 +18,13 @@
   margin-top: 16px;
 }
 
+/* El calendario comparte estilos con el del cliente (booking-shared.css),
+   pero ahí ocupa la mitad de una columna angosta — acá, dentro del
+   formulario del admin, se ve angosto para que no domine toda la tarjeta. */
+.admin-nueva-reserva__calendario {
+  max-width: 320px;
+}
+
 /* ---------- Selector de cantidad (rectangular, como el mockup) ---------- */
 .admin-qty {
   display: flex;

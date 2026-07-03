@@ -1,29 +1,29 @@
 /**
- * Script de seed para poblar Firestore con los datos iniciales.
+ * Script para poblar Firestore con los datos iniciales.
  *
- * Ejecutar una sola vez (o cuando se quiera resetear el catálogo) con:
+ * Se corre una sola vez (o cuando quiera resetear el catálogo) con:
  *   npm run seed
  *
- * Requiere que en la consola de Firebase del proyecto ya estén habilitados:
+ * Antes de correrlo hay que tener habilitado en la consola de Firebase:
  *   - Firestore Database (modo nativo)
  *   - Authentication → Email/Password
  *
  * Colecciones que crea:
  *   tours, lanchas, horarios, usuarios (perfil del admin)
  *
- * Colecciones que quedan vacías (se llenan en uso normal de la app):
+ * Colecciones que quedan vacías (se llenan solas con el uso normal):
  *   usuarios (clientes), reservas, mensajes
  *
- * NOTA: Cliente + Usuario + Administrador se unificaron en "usuarios",
- *       con el UID de Firebase Auth como ID de documento. Las contraseñas
- *       las gestiona Firebase Auth, no se guardan aquí.
+ * Nota: unifiqué Cliente + Usuario + Administrador en una sola colección
+ * "usuarios", usando el UID de Firebase Auth como ID de documento. Las
+ * contraseñas las maneja Firebase Auth, acá no se guardan.
  */
 
 import { initializeApp } from 'firebase/app';
 import { getFirestore, doc, setDoc, Timestamp, terminate } from 'firebase/firestore';
 import { initializeAuth, inMemoryPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 
-// ── Configuración de Firebase (sin Analytics — no disponible en Node) ─────────
+// ── config de Firebase (sin Analytics, no funciona en Node) ──────────────────
 const firebaseConfig = {
   apiKey: 'AIzaSyDs6DNoUazENbn9HdzvFQXOKhr0IFdak6k',
   authDomain: 'sequeirachavarriatours2026.firebaseapp.com',
@@ -42,8 +42,8 @@ const auth = initializeAuth(app, { persistence: inMemoryPersistence });
 /**
  * Colección: tours
  *
- * Precio base $250 cubre de 1 a "personasBase" personas.
- * A partir de la siguiente persona, se suma "precioPersonaAdicional" c/u.
+ * El precio base cubre de 1 a "personasBase" personas.
+ * De ahí en adelante se suma "precioPersonaAdicional" por cada una.
  */
 const TOURS = [
   {
@@ -158,7 +158,7 @@ const TOURS = [
 
 /**
  * Colección: lanchas
- * Capacidad máxima: 15 turistas por lancha.
+ * Capacidad máxima de 15 turistas por lancha.
  */
 const LANCHAS = [
   { id: 'lancha-001', nombre: 'Lancha 1', capacidadMaxima: 15, estado: 'activa' },
@@ -169,16 +169,16 @@ const LANCHAS = [
  * Colección: horarios
  * Un único documento compartido por todos los tours (no hay horarios por
  * tour). El admin puede agregar o quitar horas desde el panel ("Horarios"
- * en Gestión de Tours); acá solo se siembra una hora inicial.
+ * en Gestión de Tours); acá solo dejo sembrada una hora inicial.
  */
 const HORARIOS_INICIALES = ['08:00 AM'];
 
-// ── Función principal ─────────────────────────────────────────────────────────
+// ── función principal ─────────────────────────────────────────────────────────
 
 async function seed() {
   console.log('Iniciando seed de Firestore...\n');
 
-  // Tours
+  // tours
   console.log('── Tours ──────────────────────────────');
   for (const tour of TOURS) {
     const { id, ...data } = tour;
@@ -186,7 +186,7 @@ async function seed() {
     console.log(`  ✔  ${tour.nombre}`);
   }
 
-  // Lanchas
+  // lanchas
   console.log('\n── Lanchas ────────────────────────────');
   for (const lancha of LANCHAS) {
     const { id, ...data } = lancha;
@@ -194,16 +194,16 @@ async function seed() {
     console.log(`  ✔  ${lancha.nombre} (cap. ${lancha.capacidadMaxima})`);
   }
 
-  // Horarios de salida (compartidos por todos los tours)
+  // horarios de salida (compartidos por todos los tours)
   console.log('\n── Horarios ────────────────────────────');
   await setDoc(doc(db, 'horarios', 'general'), { horas: HORARIOS_INICIALES });
   console.log(`  ✔  horarios/general  →  ${HORARIOS_INICIALES.join(', ')}`);
 
-  // ── Usuario administrador ───────────────────────────────────────────────
-  // La contraseña la recibe Firebase Auth y la almacena encriptada.
-  // NUNCA se guarda en Firestore. El documento usuarios/{uid} usa el UID
-  // de Firebase Auth como ID (no la cédula), igual que el resto de la app.
-  // ⚠️  No subas este archivo con credenciales reales a un repositorio público.
+  // ── usuario administrador ───────────────────────────────────────────────
+  // la contraseña la recibe y encripta Firebase Auth, NUNCA se guarda en
+  // Firestore. el documento usuarios/{uid} usa el UID de Firebase Auth como
+  // ID (no la cédula), igual que el resto de la app.
+  // ⚠️  ojo con subir este archivo con credenciales reales a un repo público
   console.log('\n── Admin ────────────────────────────');
 
   const ADMIN_EMAIL    = 'sequeirachavarriatourscacao@gmail.com';
@@ -242,7 +242,7 @@ async function seed() {
   });
   console.log(`  ✔  Perfil guardado en usuarios/${adminUid}`);
 
-  // Cierra la conexión y espera a que todas las escrituras lleguen al servidor
+  // cierro la conexión, esperando a que todas las escrituras lleguen al servidor
   await terminate(db);
 
   console.log('\n✅  Seed completado. Todas las colecciones están en Firestore.');

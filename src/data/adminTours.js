@@ -1,5 +1,5 @@
-// Constantes y helpers compartidos por el panel de admin de tours.
-// Los tours en sí viven en Firestore (ver context/ToursContext.jsx).
+// constantes y helpers compartidos por el panel de admin de tours.
+// los tours en sí viven en Firestore (ver context/ToursContext.jsx)
 
 export const CATEGORIAS_TOUR = ['Naturaleza', 'Aventura', 'Popular', 'Temporal']
 

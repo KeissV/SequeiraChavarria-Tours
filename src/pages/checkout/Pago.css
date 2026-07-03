@@ -192,6 +192,10 @@
   color: var(--teal-700);
 }
 
+.checkout-dropzone.is-vacio {
+  border-color: #dc2626;
+}
+
 .checkout-dropzone__title {
   font-size: 14px;
   font-weight: 600;

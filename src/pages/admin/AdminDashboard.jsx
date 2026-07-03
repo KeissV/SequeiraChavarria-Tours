@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAdminReservas } from '../../context/AdminReservasContext.jsx'
 import { ESTADO_INFO } from '../../data/adminReservas.js'
+import { montoRealDeReserva } from '../../utils/reportes.js'
 import {
   IconClipboard,
   IconCheckCircle,
@@ -11,15 +12,18 @@ import {
 } from '../../components/admin/AdminIcons.jsx'
 import './AdminDashboard.css'
 
+// fecha de hoy en formato "AAAA-MM-DD", para comparar contra reserva.fecha
 function hoyISO() {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-// Cantidad de lanchas disponibles por día (ver src/scripts/seedFirestore.js).
-// Usado solo para mostrar "X / máximo" tours del día en el panel.
+// cantidad de lanchas disponibles por día (ver src/scripts/seedFirestore.js),
+// solo la uso acá para mostrar "X / máximo" tours del día
 const LANCHAS_DISPONIBLES = 2
 
+// panel principal del admin: tarjetas con los números del día/mes, los
+// próximos tours agendados, y el gráfico de ingresos por tour
 export default function AdminDashboard() {
   const { reservas } = useAdminReservas()
   const navigate = useNavigate()
@@ -41,20 +45,20 @@ export default function AdminDashboard() {
     const toursHoy = reservas.filter((r) => r.fecha === hoy && r.estado !== 'cancelada').length
     const proximos = reservas.filter((r) => r.fecha >= hoy && r.estado !== 'cancelada').length
     const ingresosMes = reservas
-      .filter((r) => r.estado === 'pagado' && r.fecha?.startsWith(mesActual))
-      .reduce((sum, r) => sum + Number(r.total || 0), 0)
+      .filter((r) => r.fecha?.startsWith(mesActual))
+      .reduce((sum, r) => sum + montoRealDeReserva(r), 0)
 
     return { pendientes, confirmadas, toursHoy, proximos, ingresosMes }
   }, [reservas, hoy, mesActual])
 
   const ingresosPorTour = useMemo(() => {
     const porTour = new Map()
-    reservas
-      .filter((r) => r.estado === 'pagado')
-      .forEach((r) => {
-        const nombre = r.tourNombre || 'Otro'
-        porTour.set(nombre, (porTour.get(nombre) || 0) + Number(r.total || 0))
-      })
+    reservas.forEach((r) => {
+      const monto = montoRealDeReserva(r)
+      if (monto <= 0) return
+      const nombre = r.tourNombre || 'Otro'
+      porTour.set(nombre, (porTour.get(nombre) || 0) + monto)
+    })
     return [...porTour.entries()].map(([tour, monto]) => ({ tour, monto })).sort((a, b) => b.monto - a.monto)
   }, [reservas])
 
@@ -172,7 +176,7 @@ export default function AdminDashboard() {
 
             {ingresosPorTour.length === 0 && <p className="admin-ingresos-nota">Todavía no hay reservas pagadas.</p>}
           </div>
-          <p className="admin-ingresos-nota">Basado en reservas confirmadas</p>
+          <p className="admin-ingresos-nota">Incluye reservas confirmadas y canceladas que retuvieron parte o todo el pago</p>
         </aside>
       </div>
     </div>

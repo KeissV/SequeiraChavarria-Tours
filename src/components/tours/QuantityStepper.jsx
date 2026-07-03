@@ -1,5 +1,7 @@
 import './QuantityStepper.css'
 
+// contador de "− 1 +" para elegir cuántas personas van en la reserva, con
+// límites min/max que le pasa quien lo use (por ejemplo el cupo restante)
 export default function QuantityStepper({ value, onChange, min = 1, max = 20 }) {
   const dec = () => onChange(Math.max(min, value - 1))
   const inc = () => onChange(Math.min(max, value + 1))

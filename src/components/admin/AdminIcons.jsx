@@ -1,5 +1,5 @@
-// Íconos inline en el mismo estilo que el resto del proyecto
-// (stroke currentColor, viewBox 24x24) para no depender de una librería.
+// íconos inline con el mismo estilo del resto del proyecto (stroke
+// currentColor, viewBox 24x24), para no depender de una librería
 
 const base = {
   viewBox: '0 0 24 24',

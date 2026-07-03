@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTours } from '../context/ToursContext.jsx'
 import { useHorarios } from '../context/HorariosContext.jsx'
@@ -7,22 +7,11 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { guardarBorrador, leerBorrador } from '../utils/reservaDraft.js'
 import QuantityStepper from '../components/tours/QuantityStepper.jsx'
 import TourSummaryCard from '../components/tours/TourSummaryCard.jsx'
+import BookingCalendar from '../components/tours/BookingCalendar.jsx'
 import './Reservar.css'
 
-const DIAS = ['DO', 'LU', 'MA', 'MI', 'JU', 'VI', 'SA']
-const MESES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-]
-
-function pad(n) {
-  return String(n).padStart(2, '0')
-}
-
-function toISODate(d) {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
+// segundo paso de la reserva: confirma tour/fecha/horario/personas y pide
+// los datos del cliente, antes de mandarlo a elegir cómo va a pagar
 export default function Reservar() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -34,9 +23,8 @@ export default function Reservar() {
   const personasIniciales = Number(params.get('personas')) || 2
   const fechaInicial = params.get('fecha') || ''
 
-  // Si ya había avanzado con este mismo tour (volvió con "atrás" desde
-  // /reservar/pago, por ejemplo), retomamos lo que había llenado en vez de
-  // empezar de cero.
+  // si ya había avanzado con este mismo tour (por ejemplo volvió con "atrás"
+  // desde /reservar/pago), retomo lo que ya había llenado en vez de arrancar de cero
   const borrador = leerBorrador()
   const tourIdEfectivo = tourIdParam || borrador?.tourId || ''
   const coincideBorrador = Boolean(borrador && borrador.tourId === tourIdEfectivo)
@@ -50,17 +38,13 @@ export default function Reservar() {
       ? borrador.cliente
       : { nombre: '', correo: '', telefono: '', cedula: '', notas: '' }
   )
-  const [mesVisible, setMesVisible] = useState(() => {
-    const base = fechaInicial ? new Date(fechaInicial) : new Date()
-    return new Date(base.getFullYear(), base.getMonth(), 1)
-  })
-  // Los campos empiezan en blanco, sin marcar error. Solo se ponen en rojo
-  // los que falten después de que intente continuar sin completarlos.
+  // los campos arrancan en blanco sin marcar error. solo se ponen en rojo
+  // los que falten después de que intente seguir sin completarlos
   const [intentoEnviar, setIntentoEnviar] = useState(false)
 
-  // Los tours llegan de forma asíncrona desde Firestore, así que el tour
-  // inicial (por query param o el primero de la lista) se fija apenas estén
-  // disponibles, en vez de solo en el primer render.
+  // los tours llegan async desde Firestore, así que el tour inicial (el del
+  // query param, o si no el primero de la lista) se fija apenas estén
+  // disponibles, no solo en el primer render
   useEffect(() => {
     if (tourId || tours.length === 0) return
     setTourId(tourIdParam && getTourById(tourIdParam) ? tourIdParam : tours[0].id)
@@ -68,8 +52,8 @@ export default function Reservar() {
 
   const tour = getTourById(tourId)
 
-  // Ya tiene sesión iniciada: le completamos sus datos para que no los
-  // vuelva a escribir. Solo una vez, cuando el perfil termina de cargar.
+  // si ya tiene sesión, le completo sus datos para que no los tenga que
+  // volver a escribir. solo una vez, cuando termina de cargar el perfil
   useEffect(() => {
     if (!perfil) return
     setCliente((prev) => ({
@@ -81,8 +65,8 @@ export default function Reservar() {
     }))
   }, [perfil])
 
-  // Si la fecha que traía (por link o porque otro grupo la ocupó mientras
-  // tanto) ya no tiene cupo para este tour, se limpia y se avisa.
+  // si la fecha que traía (por link, o porque otro grupo la ocupó mientras
+  // tanto) ya no tiene cupo para este tour, la limpio
   useEffect(() => {
     if (fecha && tourId && fechaBloqueada(fecha, tourId)) {
       setFecha('')
@@ -95,28 +79,10 @@ export default function Reservar() {
     setPersonas((p) => Math.min(p, personasMax))
   }, [personasMax])
 
-  const dias = useMemo(() => {
-    const year = mesVisible.getFullYear()
-    const month = mesVisible.getMonth()
-    const primerDia = new Date(year, month, 1)
-    const ultimoDia = new Date(year, month + 1, 0)
-    const relleno = primerDia.getDay()
-    const celdas = []
-    for (let i = 0; i < relleno; i++) celdas.push(null)
-    for (let d = 1; d <= ultimoDia.getDate(); d++) celdas.push(new Date(year, month, d))
-    return celdas
-  }, [mesVisible])
-
-  const hoy = useMemo(() => {
-    const t = new Date()
-    t.setHours(0, 0, 0, 0)
-    return t
-  }, [])
-
   const extras = tour ? Math.max(0, personas - tour.personasBase) : 0
   const total = tour ? tour.precioBase + extras * tour.precioPersonaAdicional : 0
 
-  // Guarda el progreso a medida que se llena, para que sobreviva un "atrás".
+  // guarda el progreso a medida que lo va llenando, para que sobreviva un "atrás"
   useEffect(() => {
     if (!tourId) return
     guardarBorrador({ tourId, fecha, horario, personas, cliente, total })
@@ -141,12 +107,12 @@ export default function Reservar() {
   const handleSubmit = (e) => {
     e.preventDefault()
     if (!listoParaPagar) {
-      // Recién acá se marcan en rojo los campos que falten.
+      // recién acá se marcan en rojo los campos que faltan
       setIntentoEnviar(true)
       return
     }
-    // La reserva aún no se guarda en Firestore: primero el cliente elige
-    // el método de pago en /reservar/pago, que es quien finalmente la crea.
+    // la reserva todavía no se guarda en Firestore: primero elige el método
+    // de pago en /reservar/pago, que es quien realmente la crea
     navigate('/reservar/pago', {
       state: { tourId, fecha, horario, personas, cliente, total },
     })
@@ -184,59 +150,13 @@ export default function Reservar() {
                   <span className="card__title-icon">📅</span> Fecha y Horario
                 </h2>
                 <div className="reservar__fecha-grid">
-                  <div className={`calendar ${intentoEnviar && !fecha ? 'is-vacio' : ''}`}>
-                    <div className="calendar__head">
-                      <strong>
-                        {MESES[mesVisible.getMonth()]} {mesVisible.getFullYear()}
-                      </strong>
-                      <div className="calendar__nav">
-                        <button
-                          type="button"
-                          onClick={() => setMesVisible(new Date(mesVisible.getFullYear(), mesVisible.getMonth() - 1, 1))}
-                          aria-label="Mes anterior"
-                        >
-                          ‹
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setMesVisible(new Date(mesVisible.getFullYear(), mesVisible.getMonth() + 1, 1))}
-                          aria-label="Mes siguiente"
-                        >
-                          ›
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="calendar__weekdays">
-                      {DIAS.map((d) => (
-                        <span key={d}>{d}</span>
-                      ))}
-                    </div>
-
-                    <div className="calendar__grid">
-                      {dias.map((d, i) => {
-                        if (!d) return <span key={i} className="calendar__day is-empty" />
-                        const iso = toISODate(d)
-                        const pasado = d < hoy
-                        const bloqueada = !pasado && tourId && fechaBloqueada(iso, tourId)
-                        return (
-                          <button
-                            key={iso}
-                            type="button"
-                            className={`calendar__day ${fecha === iso ? 'is-selected' : ''} ${bloqueada ? 'is-bloqueada' : ''}`}
-                            disabled={pasado || bloqueada}
-                            title={bloqueada ? 'Sin cupo para este tour ese día' : undefined}
-                            onClick={() => setFecha(iso)}
-                          >
-                            {d.getDate()}
-                          </button>
-                        )
-                      })}
-                    </div>
-                    <p className="calendar__nota">
-                      Los días en gris ya no tienen cupo para este tour (solo tenemos 2 lanchas por día).
-                    </p>
-                  </div>
+                  <BookingCalendar
+                    fecha={fecha}
+                    onChange={setFecha}
+                    tourId={tourId}
+                    fechaBloqueada={fechaBloqueada}
+                    className={intentoEnviar && !fecha ? 'is-vacio' : ''}
+                  />
 
                   <div className={`horarios ${intentoEnviar && !horario ? 'is-vacio' : ''}`}>
                     <span className="field-label">Horarios disponibles</span>

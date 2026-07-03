@@ -8,6 +8,8 @@ const badgeClass = {
   Popular: 'badge--popular',
 }
 
+// tarjeta de un tour para el catálogo (Home y Tours): foto, nombre,
+// duración, categoría y un botón que lleva al detalle
 export default function TourCard({ tour }) {
   return (
     <article className="tour-card">

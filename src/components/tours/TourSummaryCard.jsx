@@ -1,10 +1,8 @@
 import './TourSummaryCard.css'
 
-/**
- * Tarjeta lateral con el resumen del tour seleccionado.
- * Se usa tanto en /reservar como en /reservar/pago para mantener
- * una experiencia consistente entre ambos pasos del flujo de reserva.
- */
+// tarjeta lateral con el resumen del tour elegido (foto, lugar de salida,
+// personas y total). se repite igual en /reservar y /reservar/pago para que
+// se sienta como un solo flujo continuo
 export default function TourSummaryCard({ tour, personas, total, badge = 'Tour Seleccionado', children }) {
   if (!tour) return null
 

@@ -1,5 +1,7 @@
 import './PageHeader.css'
 
+// encabezado simple y reutilizable para páginas internas (como Contáctenos):
+// un título grande y, si se le pasan, una etiqueta chica arriba y un subtítulo
 export default function PageHeader({ eyebrow, title, subtitle }) {
   return (
     <section className="page-header">

@@ -1,5 +1,8 @@
 import './AuthSplitLayout.css'
 
+// plantilla compartida por Login, Registro y las demás pantallas de
+// autenticación: una foto grande de un lado con un mensaje, y del otro el
+// formulario que le pasen como "children"
 export default function AuthSplitLayout({ image, imageAlt, imageTitle, imageSubtitle, children }) {
   return (
     <div className="auth-split">

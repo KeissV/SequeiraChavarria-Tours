@@ -1,5 +1,5 @@
-// Íconos SVG livianos usados en las pantallas de autenticación.
-// Se mantienen locales para no depender de una librería de íconos externa.
+// íconos SVG livianos para las pantallas de autenticación, locales para no
+// depender de una librería externa
 
 export function IconMail(props) {
   return (

@@ -5,8 +5,13 @@ const CUENTA_IBAN = 'CR05010203040506070809'
 const CUENTA_TITULAR = 'Sequeira Chavarría Tours'
 const SINPE_NUMERO = '8888-8888'
 
-export default function TransferPaymentForm({ value, onChange }) {
+// formulario de pago por transferencia/SINPE: muestra los datos de la cuenta
+// y deja subir el comprobante. lo usan tanto Pago.jsx (al reservar) como
+// MisReservas.jsx (cuando alguien paga una reserva que había dejado pendiente)
+export default function TransferPaymentForm({ value, onChange, intentoEnviar = false }) {
   const fileInputRef = useRef(null)
+  const referenciaVacia = intentoEnviar && !value.referencia.trim()
+  const comprobanteVacio = intentoEnviar && !value.comprobante
 
   const handleReferenciaChange = (e) => {
     onChange((prev) => ({ ...prev, referencia: e.target.value }))
@@ -43,7 +48,7 @@ export default function TransferPaymentForm({ value, onChange }) {
       </div>
 
       <div className="checkout-form">
-        <label className="field">
+        <label className={`field ${referenciaVacia ? 'is-vacio' : ''}`}>
           Número de Comprobante / Referencia
           <input
             type="text"
@@ -58,7 +63,7 @@ export default function TransferPaymentForm({ value, onChange }) {
           <span className="field-label">Sube tu comprobante (Imagen o PDF)</span>
           <button
             type="button"
-            className="checkout-dropzone"
+            className={`checkout-dropzone ${comprobanteVacio ? 'is-vacio' : ''}`}
             onClick={() => fileInputRef.current?.click()}
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDrop}
@@ -78,9 +83,15 @@ export default function TransferPaymentForm({ value, onChange }) {
           />
         </div>
 
+        {(referenciaVacia || comprobanteVacio) && (
+          <p className="form-note form-note--error">
+            Subí tu comprobante y escribí el número de referencia para continuar — ambos son obligatorios.
+          </p>
+        )}
+
         <p className="checkout-note checkout-note--info">
-          Una vez recibido el comprobante, nuestro equipo validará el pago en un plazo de 2 a 4 horas y
-          enviará la confirmación final por correo.
+          Una vez recibido el comprobante, nuestro equipo lo revisa (2 a 4 horas hábiles) y te avisamos por la
+          campana de notificaciones si tu pago fue aprobado o rechazado.
         </p>
       </div>
     </div>

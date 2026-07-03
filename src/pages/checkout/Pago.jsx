@@ -5,26 +5,27 @@ import { db, auth } from '../../firebase.js'
 import { useTours } from '../../context/ToursContext.jsx'
 import { registrarOcupacion } from '../../utils/disponibilidad.js'
 import { leerBorrador, limpiarBorrador } from '../../utils/reservaDraft.js'
+import { fileToCompressedDataUrl } from '../../utils/imageUpload.js'
 import TourSummaryCard from '../../components/tours/TourSummaryCard.jsx'
-import PaymentMethodTabs from '../../components/checkout/PaymentMethodTabs.jsx'
-import CardPaymentForm from '../../components/checkout/CardPaymentForm.jsx'
 import TransferPaymentForm from '../../components/checkout/TransferPaymentForm.jsx'
+import ConfirmModal from '../../components/common/ConfirmModal.jsx'
 import { IconArrowRight, IconClock, IconShield } from '../../components/checkout/CheckoutIcons.jsx'
 import './Pago.css'
 
-const CARD_VACIA = { nombreTitular: '', numeroTarjeta: '', vencimiento: '', cvv: '' }
 const TRANSFER_VACIA = { referencia: '', comprobante: null }
 
+// último paso: acá se crea la reserva de verdad en Firestore, ya sea con
+// comprobante subido o dejándola pendiente para pagar después
 export default function Pago() {
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
   const { tours, getTourById } = useTours()
 
-  // La reserva llega como state desde /reservar. Si la persona entra directo
-  // (o recarga la página, o volvió con "atrás"), se recupera del borrador
-  // guardado en sessionStorage; si tampoco hay eso, se arma uno razonable
-  // con los query params.
+  // la reserva llega como state desde /reservar. si la persona entra directo
+  // (o recarga la página, o volvió con "atrás"), la recupero del borrador
+  // guardado en sessionStorage; si tampoco hay eso, armo uno razonable con
+  // los query params
   const borrador = leerBorrador()
   const draft = location.state ?? borrador ?? {
     tourId: params.get('tour') && getTourById(params.get('tour')) ? params.get('tour') : tours[0]?.id ?? '',
@@ -38,21 +39,38 @@ export default function Pago() {
   const tour = getTourById(draft.tourId)
   const total = draft.total || tour?.precioBase || 0
 
-  const [metodo, setMetodo] = useState('tarjeta')
-  const [tarjeta, setTarjeta] = useState(CARD_VACIA)
   const [transferencia, setTransferencia] = useState(TRANSFER_VACIA)
   const [status, setStatus] = useState('idle')
+  const [errorComprobante, setErrorComprobante] = useState('')
+  const [intentoEnviar, setIntentoEnviar] = useState(false)
+  const [estadoFinal, setEstadoFinal] = useState('')
 
-  const tarjetaCompleta = Boolean(
-    tarjeta.nombreTitular && tarjeta.numeroTarjeta && tarjeta.vencimiento && tarjeta.cvv
-  )
-  const transferenciaCompleta = Boolean(transferencia.referencia)
-
-  const listoParaPagar = metodo === 'tarjeta' ? tarjetaCompleta : transferenciaCompleta
+  const transferenciaCompleta = Boolean(transferencia.referencia.trim()) && Boolean(transferencia.comprobante)
 
   const guardarReserva = async (estado) => {
     setStatus('sending')
+    setErrorComprobante('')
     try {
+      // el comprobante (si es imagen) se guarda comprimido directo en el
+      // documento — no tengo Firebase Storage en este proyecto, así que
+      // reutilizo la misma técnica que las fotos de los tours. un PDF no se
+      // puede comprimir así, ahí solo guardo el nombre del archivo
+      let comprobanteUrl = null
+      let comprobanteNombre = null
+      if (transferencia.comprobante) {
+        comprobanteNombre = transferencia.comprobante.name
+        if (transferencia.comprobante.type.startsWith('image/')) {
+          try {
+            comprobanteUrl = await fileToCompressedDataUrl(transferencia.comprobante)
+          } catch (err) {
+            console.error('Error al procesar el comprobante:', err)
+            setErrorComprobante(err.message || 'No se pudo procesar el comprobante.')
+            setStatus('idle')
+            return
+          }
+        }
+      }
+
       await addDoc(collection(db, 'reservas'), {
         uid: auth.currentUser?.uid ?? null,
         tourId: draft.tourId,
@@ -62,22 +80,25 @@ export default function Pago() {
         personas: draft.personas,
         ...draft.cliente,
         total,
-        metodoPago: metodo,
-        referenciaTransferencia: metodo === 'transferencia' ? transferencia.referencia : null,
+        metodoPago: 'transferencia',
+        referenciaTransferencia: transferencia.referencia || null,
+        comprobanteUrl,
+        comprobanteNombre,
         estado,
         creado: serverTimestamp(),
       })
       await registrarOcupacion({ fecha: draft.fecha, tourId: draft.tourId, personas: draft.personas })
 
-      // Los datos del cliente (menos "notas", que es solo de esta reserva)
-      // quedan guardados en su perfil para la próxima vez — por ejemplo el
-      // teléfono, que no se pide al registrarse.
+      // guardo los datos del cliente (menos "notas", que es solo de esta
+      // reserva) en su perfil para la próxima vez — por ejemplo el teléfono,
+      // que no se pide al registrarse
       if (auth.currentUser) {
         const { notas: _notas, ...datosPerfil } = draft.cliente
         await setDoc(doc(db, 'usuarios', auth.currentUser.uid), datosPerfil, { merge: true })
       }
 
       limpiarBorrador()
+      setEstadoFinal(estado)
       setStatus('sent')
     } catch (err) {
       console.error('Error al procesar el pago:', err)
@@ -87,8 +108,11 @@ export default function Pago() {
 
   const handlePagar = (e) => {
     e.preventDefault()
-    if (!listoParaPagar) return
-    guardarReserva(metodo === 'tarjeta' ? 'pagado' : 'comprobante_pendiente')
+    if (!transferenciaCompleta) {
+      setIntentoEnviar(true)
+      return
+    }
+    guardarReserva('comprobante_pendiente')
   }
 
   const handlePagarMasTarde = () => {
@@ -97,17 +121,17 @@ export default function Pago() {
 
   if (status === 'sent') {
     return (
-      <section className="section reservar">
-        <div className="container reservar__success">
-          <span className="reservar__success-icon">✓</span>
-          <h1>¡Reserva recibida!</h1>
-          <p>
-            {metodo === 'transferencia'
-              ? 'En cuanto validemos tu comprobante (2 a 4 horas hábiles) te enviaremos la confirmación final por correo.'
-              : `Te escribiremos a ${draft.cliente?.correo ?? 'tu correo'} para confirmar los detalles de tu aventura.`}
-          </p>
-        </div>
-      </section>
+      <ConfirmModal
+        open
+        title="¡Reserva recibida!"
+        message={
+          estadoFinal === 'pendiente'
+            ? 'Tu reserva quedó guardada. Recordá completar el pago pronto para asegurar tu cupo — podés hacerlo cuando quieras desde "Mis Reservas".'
+            : 'Recibimos tu comprobante. Nuestro equipo lo va a revisar (2 a 4 horas hábiles) y te avisamos por la campana de notificaciones si fue aprobado o rechazado.'
+        }
+        confirmLabel="Ir a Mis Reservas"
+        onConfirm={() => navigate('/mis-reservas')}
+      />
     )
   }
 
@@ -128,13 +152,9 @@ export default function Pago() {
 
           <div className="reservar__grid">
             <div className="reservar__main">
-              <PaymentMethodTabs value={metodo} onChange={setMetodo} />
+              <TransferPaymentForm value={transferencia} onChange={setTransferencia} intentoEnviar={intentoEnviar} />
 
-              {metodo === 'tarjeta' ? (
-                <CardPaymentForm value={tarjeta} onChange={setTarjeta} />
-              ) : (
-                <TransferPaymentForm value={transferencia} onChange={setTransferencia} />
-              )}
+              {errorComprobante && <p className="form-note form-note--error">{errorComprobante}</p>}
 
               <p className="checkout-note checkout-note--privacidad">
                 <IconShield />
@@ -154,24 +174,22 @@ export default function Pago() {
                 <button
                   type="button"
                   className="btn btn-primary summary-card__cta"
-                  disabled={!listoParaPagar || status === 'sending'}
+                  disabled={status === 'sending'}
                   onClick={handlePagar}
                 >
-                  {status === 'sending' ? 'Procesando…' : 'Proceder al Pago'}
+                  {status === 'sending' ? 'Procesando…' : 'Ya Transferí'}
                   <IconArrowRight />
                 </button>
 
-                {metodo === 'transferencia' && (
-                  <button
-                    type="button"
-                    className="btn btn-outline summary-card__cta-secondary"
-                    disabled={status === 'sending'}
-                    onClick={handlePagarMasTarde}
-                  >
-                    <IconClock />
-                    Pagar más tarde
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="btn btn-outline summary-card__cta-secondary"
+                  disabled={status === 'sending'}
+                  onClick={handlePagarMasTarde}
+                >
+                  <IconClock />
+                  Pagar más tarde
+                </button>
               </TourSummaryCard>
             </aside>
           </div>

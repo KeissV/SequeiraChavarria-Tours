@@ -1,13 +1,18 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { collection, onSnapshot } from 'firebase/firestore'
 import { db } from '../firebase.js'
-import { CUPO_POR_LANCHA, LANCHAS_DISPONIBLES } from '../utils/disponibilidad.js'
+import { calcularCupoRestante } from '../utils/disponibilidad.js'
 
-// Solo hay 2 lanchas: como mucho 2 tours *distintos* pueden salir el mismo
-// día, y cada tour (sin importar cuántos grupos lo reserven) no puede pasar
-// de 15 personas ese día. Este contexto lee disponibilidad/{fecha} (creada
-// por src/utils/disponibilidad.js) y ofrece helpers para el calendario de
-// reserva y el tope del contador de personas.
+const LANCHA_VACIA = { tourId: null, personas: 0 }
+
+// solo tengo 2 lanchas. cada una se queda pegada al primer tour que la
+// reserva ese día y sigue sumando gente de ese mismo tour hasta llenarse
+// (15). si un grupo ya no cabe ahí y la otra lancha sigue libre, esa segunda
+// se asigna al mismo tour para seguir vendiendo cupos. solo cuando las dos
+// ya están asignadas (al mismo tour o a dos distintos) se bloquea la fecha
+// para cualquier otro tour. este contexto lee disponibilidad/{fecha}
+// (que escribe utils/disponibilidad.js) y da los helpers que usa el
+// calendario de reserva y el tope del contador de personas
 const DisponibilidadContext = createContext(null)
 
 export function DisponibilidadProvider({ children }) {
@@ -20,7 +25,8 @@ export function DisponibilidadProvider({ children }) {
       (snapshot) => {
         const siguiente = {}
         snapshot.docs.forEach((d) => {
-          siguiente[d.id] = d.data().tours || {}
+          const data = d.data()
+          siguiente[d.id] = [data.lancha1 || LANCHA_VACIA, data.lancha2 || LANCHA_VACIA]
         })
         setPorFecha(siguiente)
         setLoading(false)
@@ -34,36 +40,30 @@ export function DisponibilidadProvider({ children }) {
   }, [])
 
   const value = useMemo(() => {
-    // Tours con al menos 1 persona activa ese día (los que ya "ocupan" una lancha).
-    const toursDelDia = (fecha) => {
-      const tours = porFecha[fecha] || {}
-      return Object.entries(tours)
-        .filter(([, personas]) => personas > 0)
-        .map(([tourId]) => tourId)
-    }
+    const lanchasDe = (fecha) => porFecha[fecha] || [LANCHA_VACIA, LANCHA_VACIA]
 
-    // Cuántas personas ya tiene ese tour reservadas ese día (0 si no hay nada).
-    const ocupacion = (fecha, tourId) => Math.max(0, (porFecha[fecha] || {})[tourId] || 0)
+    // gente ya reservada para ese tour ese día, sumando las dos lanchas si
+    // ese tour llegó a ocupar ambas
+    const ocupacion = (fecha, tourId) =>
+      lanchasDe(fecha)
+        .filter((l) => l.tourId === tourId)
+        .reduce((total, l) => total + l.personas, 0)
 
-    // Cupo que le queda a ese tour ese día (nunca negativo).
-    const cupoRestante = (fecha, tourId) => Math.max(0, CUPO_POR_LANCHA - ocupacion(fecha, tourId))
+    // cupo máximo que puedo reservar de una sola vez para ese tour ese día
+    // (la lógica de asignación está en calcularCupoRestante, utils/disponibilidad.js)
+    const cupoRestante = (fecha, tourId) => calcularCupoRestante(lanchasDe(fecha), tourId)
 
-    // Una fecha está bloqueada para un tour si: ya no le queda cupo a ese
-    // tour ese día, o si ese día ya tiene 2 tours distintos y este no es
-    // ninguno de esos 2 (no quedan lanchas libres para un tercer tour).
-    const fechaBloqueada = (fecha, tourId) => {
-      if (cupoRestante(fecha, tourId) <= 0) return true
-      const ocupados = toursDelDia(fecha)
-      if (ocupados.includes(tourId)) return false
-      return ocupados.length >= LANCHAS_DISPONIBLES
-    }
+    // una fecha queda bloqueada para un tour si no le queda espacio en su
+    // propia lancha ni hay ninguna lancha libre para asignarle
+    const fechaBloqueada = (fecha, tourId) => cupoRestante(fecha, tourId) <= 0
 
-    return { porFecha, loading, toursDelDia, ocupacion, cupoRestante, fechaBloqueada }
+    return { porFecha, loading, ocupacion, cupoRestante, fechaBloqueada }
   }, [porFecha, loading])
 
   return <DisponibilidadContext.Provider value={value}>{children}</DisponibilidadContext.Provider>
 }
 
+// atajo para leer el cupo/disponibilidad desde cualquier componente
 export function useDisponibilidad() {
   const ctx = useContext(DisponibilidadContext)
   if (!ctx) {

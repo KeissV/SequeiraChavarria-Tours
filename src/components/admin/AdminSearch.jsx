@@ -12,9 +12,9 @@ function coincide(texto, query) {
   return (texto || '').toLowerCase().includes(query)
 }
 
-// Buscador global del panel: junta resultados de tours, reservas y clientes
-// ya cargados por sus respectivos contexts (sin pegarle otra vez a
-// Firestore) y navega a la pantalla correspondiente al elegir uno.
+// buscador global del panel: junta resultados de tours, reservas y clientes
+// que ya están cargados en sus contexts (sin volver a pegarle a Firestore) y
+// lleva a la pantalla que corresponda cuando elijo uno
 export default function AdminSearch() {
   const navigate = useNavigate()
   const { tours } = useTours()

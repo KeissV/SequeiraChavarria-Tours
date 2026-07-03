@@ -1,11 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { collection, doc, onSnapshot, orderBy, query, updateDoc, where } from 'firebase/firestore'
+import { collection, doc, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useTours } from '../context/ToursContext.jsx'
 import { useDisponibilidad } from '../context/DisponibilidadContext.jsx'
 import { liberarOcupacion, registrarOcupacion } from '../utils/disponibilidad.js'
+import { HORAS_MAXIMAS_PAGO, calcularReembolso, useAutoCancelarVencidas } from '../utils/cancelacion.js'
+import { fileToCompressedDataUrl } from '../utils/imageUpload.js'
+import TransferPaymentForm from '../components/checkout/TransferPaymentForm.jsx'
+import BookingCalendar from '../components/tours/BookingCalendar.jsx'
+import ConfirmModal from '../components/common/ConfirmModal.jsx'
+import { IconArrowRight, IconShield } from '../components/checkout/CheckoutIcons.jsx'
+// TransferPaymentForm y las notas de pago usan las clases "checkout-*" de
+// ahí — la importo también acá por si el cliente nunca pasó por
+// /reservar/pago en esta sesión
+import '../pages/checkout/Pago.css'
 import './MisReservas.css'
 
 const MESES_ABREV = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
@@ -16,7 +26,7 @@ const TABS = [
   { id: 'canceladas', label: 'Canceladas' },
 ]
 
-// "2024-10-15" -> new Date(...) sin problemas de zona horaria
+// "2024-10-15" -> new Date(...) sin que la zona horaria arruine el día
 function parseFechaISO(fechaISO) {
   if (!fechaISO) return null
   const [y, m, d] = fechaISO.split('-').map(Number)
@@ -24,18 +34,23 @@ function parseFechaISO(fechaISO) {
   return new Date(y, m - 1, d)
 }
 
+// separa la fecha en día/mes/año para mostrarla en la tarjeta de la reserva
+// (el bloque grande con el número del día arriba y el mes abajo)
 function formatFechaCorta(fechaISO) {
   const d = parseFechaISO(fechaISO)
   if (!d) return { dia: '--', mes: '---', anio: '----' }
   return { dia: String(d.getDate()).padStart(2, '0'), mes: MESES_ABREV[d.getMonth()], anio: d.getFullYear() }
 }
 
+// muestra la fecha en un texto corrido, tipo "15 de Julio"
 function formatFechaLarga(fechaISO) {
   const d = parseFechaISO(fechaISO)
   if (!d) return ''
   return `${d.getDate()} de ${MESES_ABREV[d.getMonth()]}`
 }
 
+// calcula una fecha X días antes de la fecha del tour, para mostrar hasta
+// cuándo se puede cancelar con cada porcentaje de reembolso
 function restarDias(fechaISO, dias) {
   const d = parseFechaISO(fechaISO)
   if (!d) return ''
@@ -44,7 +59,16 @@ function restarDias(fechaISO, dias) {
   return `${copia.getDate()} de ${MESES_ABREV[copia.getMonth()]}`
 }
 
-// Clasifica cada reserva en una de las tres pestañas de la pantalla.
+// cuánto le queda para pagar antes de que la reserva se cancele sola
+function textoPlazoPago(reserva) {
+  const creadoMs = reserva.creado?.toMillis?.()
+  if (!creadoMs) return `Pago requerido en las próximas ${HORAS_MAXIMAS_PAGO} horas o se cancela automáticamente.`
+  const horasRestantes = HORAS_MAXIMAS_PAGO - (Date.now() - creadoMs) / (1000 * 60 * 60)
+  if (horasRestantes <= 0) return 'Esta reserva está por cancelarse automáticamente por falta de pago.'
+  return `Pago requerido en las próximas ${Math.ceil(horasRestantes)} horas o se cancela automáticamente.`
+}
+
+// decide en cuál de las tres pestañas cae cada reserva
 function categoria(reserva) {
   if (reserva.estado === 'cancelada') return 'canceladas'
   const fecha = parseFechaISO(reserva.fecha)
@@ -61,6 +85,9 @@ const ESTADO_INFO = {
   cancelada: { label: 'CANCELADA', className: 'is-cancelada' },
 }
 
+// pantalla "Mis Reservas" del cliente: lista sus reservas en 3 pestañas
+// (próximas, completadas, canceladas) y desde acá puede pagar, cambiar
+// fecha, cancelar o ver el detalle completo de cada una
 export default function MisReservas() {
   const { user } = useAuth()
   const { fechaBloqueada } = useDisponibilidad()
@@ -69,6 +96,10 @@ export default function MisReservas() {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [procesando, setProcesando] = useState('')
+  const [reservaAPagar, setReservaAPagar] = useState(null)
+  const [reservaAEditarFecha, setReservaAEditarFecha] = useState(null)
+  const [reservaACancelar, setReservaACancelar] = useState(null)
+  const [reservaDetalle, setReservaDetalle] = useState(null)
 
   useEffect(() => {
     if (!user) return
@@ -93,6 +124,8 @@ export default function MisReservas() {
     return unsubscribe
   }, [user])
 
+  useAutoCancelarVencidas(reservas)
+
   const agrupadas = useMemo(() => {
     const grupos = { proximas: [], completadas: [], canceladas: [] }
     reservas.forEach((r) => grupos[categoria(r)].push(r))
@@ -105,8 +138,23 @@ export default function MisReservas() {
     setProcesando(id)
     try {
       const reserva = reservas.find((r) => r.id === id)
-      await updateDoc(doc(db, 'reservas', id), { estado })
-      // Cancelar libera el cupo de esa fecha/tour para otro grupo.
+      const cambios = { estado }
+      if (estado === 'cancelada' && reserva && reserva.estado !== 'cancelada') {
+        cambios.canceladoEn = serverTimestamp()
+        cambios.estadoAntesDeCancelar = reserva.estado
+        // solo hay plata que devolver (o retener) si ya se había aprobado
+        // el pago, o si había subido comprobante sin revisar todavía
+        // (probablemente sí transfirió — el admin lo verifica antes de
+        // decidir el reembolso)
+        if (reserva.estado === 'pagado' || reserva.estado === 'comprobante_pendiente') {
+          const { horas, porcentaje } = calcularReembolso(reserva.fecha, reserva.horario)
+          cambios.anticipacionCancelacionHoras = horas == null ? null : Math.round(horas)
+          cambios.reembolsoPorcentaje = porcentaje
+          cambios.montoRetenido = Number(reserva.total || 0) * (1 - porcentaje / 100)
+        }
+      }
+      await updateDoc(doc(db, 'reservas', id), cambios)
+      // al cancelar se libera el cupo de esa fecha/tour para otro grupo
       if (estado === 'cancelada' && reserva && reserva.estado !== 'cancelada') {
         await liberarOcupacion({ fecha: reserva.fecha, tourId: reserva.tourId, personas: reserva.personas })
       }
@@ -117,25 +165,55 @@ export default function MisReservas() {
     }
   }
 
-  const cambiarFecha = async (reserva) => {
-    const nuevaFecha = window.prompt('Nueva fecha para tu tour (AAAA-MM-DD):', reserva.fecha || '')
-    if (!nuevaFecha || nuevaFecha === reserva.fecha) return
-
-    if (fechaBloqueada(nuevaFecha, reserva.tourId)) {
-      window.alert('Esa fecha ya no tiene cupo para este tour. Elegí otra fecha.')
-      return
+  // "Pagar Ahora" no marca la reserva como pagada directo — pide el mismo
+  // comprobante/referencia que al reservar, y queda pendiente de revisión,
+  // igual que cualquier otra transferencia
+  const enviarComprobante = async (reservaId, { referencia, comprobante }) => {
+    setProcesando(reservaId)
+    try {
+      let comprobanteUrl = null
+      let comprobanteNombre = null
+      if (comprobante) {
+        comprobanteNombre = comprobante.name
+        if (comprobante.type.startsWith('image/')) {
+          comprobanteUrl = await fileToCompressedDataUrl(comprobante)
+        }
+      }
+      await updateDoc(doc(db, 'reservas', reservaId), {
+        referenciaTransferencia: referencia || null,
+        comprobanteUrl,
+        comprobanteNombre,
+        estado: 'comprobante_pendiente',
+      })
+      setReservaAPagar(null)
+    } catch (err) {
+      console.error('Error al enviar el comprobante:', err)
+      throw err
+    } finally {
+      setProcesando('')
     }
+  }
+
+  const cambiarFecha = async (reserva, nuevaFecha) => {
+    if (!nuevaFecha || nuevaFecha === reserva.fecha) return
 
     setProcesando(reserva.id)
     try {
       await updateDoc(doc(db, 'reservas', reserva.id), { fecha: nuevaFecha })
       await liberarOcupacion({ fecha: reserva.fecha, tourId: reserva.tourId, personas: reserva.personas })
       await registrarOcupacion({ fecha: nuevaFecha, tourId: reserva.tourId, personas: reserva.personas })
+      setReservaAEditarFecha(null)
     } catch (err) {
       console.error('Error al cambiar la fecha:', err)
     } finally {
       setProcesando('')
     }
+  }
+
+  const confirmarCancelar = async () => {
+    if (!reservaACancelar) return
+    await cambiarEstado(reservaACancelar.id, 'cancelada')
+    setReservaACancelar(null)
   }
 
   return (
@@ -186,13 +264,10 @@ export default function MisReservas() {
                   reserva={reserva}
                   tab={tab}
                   procesando={procesando === reserva.id}
-                  onCancelar={() => {
-                    if (window.confirm('¿Seguro que deseas cancelar esta reserva?')) {
-                      cambiarEstado(reserva.id, 'cancelada')
-                    }
-                  }}
-                  onPagar={() => cambiarEstado(reserva.id, 'pagado')}
-                  onCambiarFecha={() => cambiarFecha(reserva)}
+                  onCancelar={() => setReservaACancelar(reserva)}
+                  onPagar={() => setReservaAPagar(reserva)}
+                  onCambiarFecha={() => setReservaAEditarFecha(reserva)}
+                  onVerDetalle={() => setReservaDetalle(reserva)}
                 />
               ))}
           </div>
@@ -207,18 +282,201 @@ export default function MisReservas() {
             <div>
               <strong>Políticas</strong>
               <p>
-                Para recibir un reembolso completo, las cancelaciones deben realizarse con un mínimo de 72 horas de
-                anticipación. De lo contrario, es posible que no se procese el reembolso total de su reserva.
+                Cancelaciones con 72 horas o más de anticipación: reembolso completo. Entre 48 y 72 horas antes:
+                reembolso del 50%. Con menos de 48 horas de anticipación: no aplica reembolso.
               </p>
             </div>
           </div>
         </div>
       </section>
+
+      {reservaAPagar && (
+        <PagarAhoraModal
+          reserva={reservaAPagar}
+          enviando={procesando === reservaAPagar.id}
+          onCerrar={() => setReservaAPagar(null)}
+          onEnviar={(datos) => enviarComprobante(reservaAPagar.id, datos)}
+        />
+      )}
+
+      {reservaAEditarFecha && (
+        <CambiarFechaModal
+          reserva={reservaAEditarFecha}
+          fechaBloqueada={fechaBloqueada}
+          procesando={procesando === reservaAEditarFecha.id}
+          onCerrar={() => setReservaAEditarFecha(null)}
+          onConfirmar={(nuevaFecha) => cambiarFecha(reservaAEditarFecha, nuevaFecha)}
+        />
+      )}
+
+      {reservaDetalle && <DetalleReservaModal reserva={reservaDetalle} onCerrar={() => setReservaDetalle(null)} />}
+
+      <ConfirmModal
+        open={Boolean(reservaACancelar)}
+        title="Cancelar reserva"
+        message={`¿Seguro que deseas cancelar tu reserva de "${reservaACancelar?.tourNombre || 'este tour'}"? Esta acción no se puede deshacer.`}
+        confirmLabel="Sí, cancelar"
+        cancelLabel="No, mantener"
+        onConfirm={confirmarCancelar}
+        onCancel={() => setReservaACancelar(null)}
+      />
     </>
   )
 }
 
-function ReservaCard({ reserva, tab, procesando, onCancelar, onPagar, onCambiarFecha }) {
+// ventana emergente del botón "Pagar Ahora": pide el comprobante de una
+// reserva que había quedado pendiente, igual que al reservar por primera vez
+function PagarAhoraModal({ reserva, enviando, onCerrar, onEnviar }) {
+  const [transferencia, setTransferencia] = useState({ referencia: '', comprobante: null })
+  const [error, setError] = useState('')
+  const [intentoEnviar, setIntentoEnviar] = useState(false)
+
+  const transferenciaCompleta = Boolean(transferencia.referencia.trim()) && Boolean(transferencia.comprobante)
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!transferenciaCompleta) {
+      setIntentoEnviar(true)
+      return
+    }
+    setError('')
+    try {
+      await onEnviar(transferencia)
+    } catch (err) {
+      setError(err.message || 'No se pudo enviar el comprobante. Intenta de nuevo.')
+    }
+  }
+
+  return (
+    <div className="mis-reservas-modal__overlay" onClick={onCerrar}>
+      <div className="mis-reservas-modal__card" onClick={(e) => e.stopPropagation()}>
+        <div className="mis-reservas-modal__head">
+          <h2>Pagar {reserva.tourNombre}</h2>
+          <button type="button" className="mis-reservas-modal__cerrar" onClick={onCerrar} aria-label="Cerrar">
+            <IconClose />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          <TransferPaymentForm value={transferencia} onChange={setTransferencia} intentoEnviar={intentoEnviar} />
+
+          {error && <p className="form-note form-note--error">{error}</p>}
+
+          <p className="checkout-note checkout-note--privacidad">
+            <IconShield />
+            Protegemos tu privacidad y cumplimos con los estándares de seguridad de datos más rigurosos.
+          </p>
+
+          <button type="submit" className="btn btn-primary" disabled={enviando}>
+            {enviando ? 'Enviando…' : 'Enviar Comprobante'}
+            <IconArrowRight />
+          </button>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+// ventana emergente del botón "Cambiar Fecha": abre el mismo calendario que
+// se usa al reservar, ya bloqueando los días sin cupo
+function CambiarFechaModal({ reserva, fechaBloqueada, procesando, onCerrar, onConfirmar }) {
+  const [fecha, setFecha] = useState(reserva.fecha || '')
+  const sinCambios = !fecha || fecha === reserva.fecha
+
+  return (
+    <div className="mis-reservas-modal__overlay" onClick={onCerrar}>
+      <div className="mis-reservas-modal__card" onClick={(e) => e.stopPropagation()}>
+        <div className="mis-reservas-modal__head">
+          <h2>Cambiar fecha</h2>
+          <button type="button" className="mis-reservas-modal__cerrar" onClick={onCerrar} aria-label="Cerrar">
+            <IconClose />
+          </button>
+        </div>
+
+        <p className="mis-reservas-modal__subtitulo">{reserva.tourNombre}</p>
+
+        <BookingCalendar fecha={fecha} onChange={setFecha} tourId={reserva.tourId} fechaBloqueada={fechaBloqueada} />
+
+        <button
+          type="button"
+          className="btn btn-primary mis-reservas-modal__submit"
+          disabled={sinCambios || procesando}
+          onClick={() => onConfirmar(fecha)}
+        >
+          {procesando ? 'Guardando…' : 'Confirmar Nueva Fecha'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ventana emergente de "Ver detalles de la reserva": muestra todo lo que se
+// guardó de esa reserva puntual (no la info general del tour)
+function DetalleReservaModal({ reserva, onCerrar }) {
+  const { getTourById } = useTours()
+  const tour = getTourById(reserva.tourId)
+  const estadoInfo = ESTADO_INFO[reserva.estado] || { label: reserva.estado?.toUpperCase() || '—', className: 'is-pendiente' }
+
+  return (
+    <div className="mis-reservas-modal__overlay" onClick={onCerrar}>
+      <div className="mis-reservas-modal__card" onClick={(e) => e.stopPropagation()}>
+        <div className="mis-reservas-modal__head">
+          <h2>{reserva.tourNombre || tour?.nombre || 'Detalle de la reserva'}</h2>
+          <button type="button" className="mis-reservas-modal__cerrar" onClick={onCerrar} aria-label="Cerrar">
+            <IconClose />
+          </button>
+        </div>
+
+        <span className={`reserva-card__badge reserva-detalle__badge ${estadoInfo.className}`}>{estadoInfo.label}</span>
+
+        <div className="reserva-detalle__grid">
+          <DetalleCampo label="Fecha" valor={formatFechaLarga(reserva.fecha) || '—'} />
+          <DetalleCampo label="Hora" valor={reserva.horario || '—'} />
+          <DetalleCampo label="Personas" valor={reserva.personas ?? '—'} />
+          <DetalleCampo label="Precio total" valor={`$${Number(reserva.total || 0).toFixed(2)}`} destacado />
+          <DetalleCampo label="Método de pago" valor={reserva.metodoPago === 'transferencia' ? 'Transferencia / SINPE' : reserva.metodoPago || '—'} />
+          {reserva.referenciaTransferencia && <DetalleCampo label="Referencia" valor={reserva.referenciaTransferencia} />}
+        </div>
+
+        <div className="reserva-detalle__grid">
+          <DetalleCampo label="Nombre" valor={reserva.nombre || '—'} />
+          <DetalleCampo label="Cédula / DIMEX" valor={reserva.cedula || '—'} />
+          <DetalleCampo label="Correo" valor={reserva.correo || '—'} />
+          <DetalleCampo label="Teléfono" valor={reserva.telefono || '—'} />
+        </div>
+
+        {reserva.notas && (
+          <p className="reserva-detalle__notas">
+            <strong>Notas:</strong> {reserva.notas}
+          </p>
+        )}
+
+        {reserva.comprobanteUrl && (
+          <div className="reserva-detalle__comprobante">
+            <span className="field-label">Comprobante enviado</span>
+            <img src={reserva.comprobanteUrl} alt="Comprobante de transferencia" />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// una fila de "etiqueta + valor" dentro del modal de detalle (evita repetir
+// el mismo bloque de HTML por cada dato que se muestra)
+function DetalleCampo({ label, valor, destacado }) {
+  return (
+    <div className="reserva-detalle__campo">
+      <span className="reserva-detalle__campo-label">{label}</span>
+      <strong className={destacado ? 'reserva-detalle__campo-valor--destacado' : ''}>{valor}</strong>
+    </div>
+  )
+}
+
+// una tarjeta de la lista de "Mis Reservas": foto, estado, datos básicos y
+// los botones de acción, que cambian según en qué pestaña esté y en qué
+// estado esté la reserva
+function ReservaCard({ reserva, tab, procesando, onCancelar, onPagar, onCambiarFecha, onVerDetalle }) {
   const { getTourById } = useTours()
   const tour = getTourById(reserva.tourId)
   const nombre = reserva.tourNombre || tour?.nombre || 'Tour'
@@ -232,7 +490,9 @@ function ReservaCard({ reserva, tab, procesando, onCancelar, onPagar, onCambiarF
       : ESTADO_INFO[reserva.estado] || { label: reserva.estado?.toUpperCase() || 'RESERVA', className: 'is-pendiente' }
 
   const esConfirmada = reserva.estado === 'pagado'
-  const esPendientePago = reserva.estado === 'pendiente' || reserva.estado === 'comprobante_pendiente'
+  // "Pagar Ahora" solo aplica si todavía no mandó comprobante — si ya lo
+  // mandó (comprobante_pendiente), está esperando revisión
+  const esPendientePago = reserva.estado === 'pendiente'
 
   return (
     <article className="reserva-card">
@@ -295,12 +555,13 @@ function ReservaCard({ reserva, tab, procesando, onCancelar, onPagar, onCambiarF
         <div className="reserva-card__footer">
           {tab === 'proximas' && esConfirmada && (
             <p className="reserva-card__nota">
-              <IconCheckCircle /> Cancelación gratuita antes del {restarDias(reserva.fecha, 5)}.
+              <IconCheckCircle /> Reembolso completo antes del {restarDias(reserva.fecha, 3)}, 50% hasta el{' '}
+              {restarDias(reserva.fecha, 2)}.
             </p>
           )}
           {tab === 'proximas' && reserva.estado === 'pendiente' && (
             <p className="reserva-card__nota reserva-card__nota--warning">
-              <IconWarning /> Pago requerido en las próximas 24 horas.
+              <IconWarning /> {textoPlazoPago(reserva)}
             </p>
           )}
           {tab === 'proximas' && reserva.estado === 'comprobante_pendiente' && (
@@ -311,15 +572,17 @@ function ReservaCard({ reserva, tab, procesando, onCancelar, onPagar, onCambiarF
           {tab === 'completadas' && (
             <p className="reserva-card__nota">Esperamos que hayas disfrutado esta aventura el {formatFechaLarga(reserva.fecha)}.</p>
           )}
-          {tab === 'canceladas' && <p className="reserva-card__nota">Esta reserva fue cancelada.</p>}
-
-          {tour ? (
-            <Link to={`/tours/${tour.id}`} className="reserva-card__link">
-              Ver detalles del tour
-            </Link>
-          ) : (
-            <span />
+          {tab === 'canceladas' && (
+            <p className="reserva-card__nota">
+              {reserva.motivoCancelacion === 'pago_no_realizado'
+                ? 'Se canceló automáticamente por no recibir el pago dentro de las 24 horas.'
+                : 'Esta reserva fue cancelada.'}
+            </p>
           )}
+
+          <button type="button" className="reserva-card__link" onClick={onVerDetalle}>
+            Ver detalles de la reserva
+          </button>
         </div>
       </div>
     </article>

@@ -27,18 +27,20 @@ import AdminMensajes from './pages/admin/AdminMensajes.jsx'
 import AdminReportes from './pages/admin/AdminReportes.jsx'
 
 // React Router reutiliza la misma instancia de TourDetalle cuando solo
-// cambia el :id de la URL (misma ruta), así que su estado (fecha, personas)
-// no se reinicia solo al ir de un tour a otro. Forzamos un remontaje real
-// con key={id} para que sí arranque de cero cada vez.
+// cambia el :id (sigue siendo la misma ruta), así que su estado (fecha,
+// personas) no se reinicia solo por pasar de un tour a otro. Con key={id}
+// fuerzo un remount real para que sí arranque de cero cada vez
 function TourDetalleRoute() {
   const { id } = useParams()
   return <TourDetalle key={id} />
 }
 
+// define todas las rutas del sitio: páginas de auth sueltas, el sitio de
+// clientes bajo MainLayout, y el panel de admin bajo AdminLayout (protegido)
 function App() {
   return (
     <Routes>
-      {/* Pantallas de autenticación: sin Navbar/Footer, según el diseño */}
+      {/* pantallas de login/registro van sin Navbar ni Footer, así lo pide el diseño */}
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
       <Route path="/recuperar-password" element={<RecuperarPassword />} />
@@ -58,7 +60,7 @@ function App() {
         <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/contacto" element={<Contacto />} />
 
-        {/* A partir de aquí, todo requiere sesión iniciada */}
+        {/* de acá para abajo todo pide sesión iniciada */}
         <Route
           path="/reservar"
           element={
@@ -87,9 +89,8 @@ function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      {/* Panel de administración: layout y navegación totalmente
-          independientes del sitio de clientes (sin Navbar/Footer), pero
-          protegido por sesión + rol "admin" vía AdminRoute. */}
+      {/* panel de admin: layout y navegación totalmente aparte del sitio de
+          clientes (sin Navbar/Footer), protegido por sesión + rol "admin" con AdminRoute */}
       <Route
         path="/admin"
         element={

@@ -7,16 +7,32 @@ import './AdminReservas.css'
 
 const PAGE_SIZE = 10
 
+// lista de todas las reservas del sistema, con filtros (estado, fecha,
+// búsqueda) y paginado de a 10 para no cargar todo de un solo golpe
 export default function AdminReservas() {
   const { reservas } = useAdminReservas()
   const navigate = useNavigate()
   const [panelFiltroAbierto, setPanelFiltroAbierto] = useState(false)
   const [filtroEstado, setFiltroEstado] = useState('todos')
+  const [filtroFechaDesde, setFiltroFechaDesde] = useState('')
+  const [filtroFechaHasta, setFiltroFechaHasta] = useState('')
   const [busqueda, setBusqueda] = useState('')
   const [visibles, setVisibles] = useState(PAGE_SIZE)
 
+  const limpiarFiltros = () => {
+    setFiltroEstado('todos')
+    setFiltroFechaDesde('')
+    setFiltroFechaHasta('')
+    setBusqueda('')
+    setVisibles(PAGE_SIZE)
+  }
+
   const reservasFiltradas = reservas.filter((r) => {
     if (filtroEstado !== 'todos' && r.estado !== filtroEstado) return false
+    // r.fecha viene como "AAAA-MM-DD", igual que un <input type="date">, así
+    // que la puedo comparar directo como texto sin convertir a Date
+    if (filtroFechaDesde && (!r.fecha || r.fecha < filtroFechaDesde)) return false
+    if (filtroFechaHasta && (!r.fecha || r.fecha > filtroFechaHasta)) return false
     const q = busqueda.trim().toLowerCase()
     if (q && !`${r.nombre} ${r.tourNombre}`.toLowerCase().includes(q)) return false
     return true
@@ -78,6 +94,31 @@ export default function AdminReservas() {
                 <option value="cancelada">Cancelada</option>
               </select>
             </label>
+            <label className="admin-filtro-panel__campo">
+              Fecha del tour — desde
+              <input
+                type="date"
+                value={filtroFechaDesde}
+                onChange={(e) => {
+                  setFiltroFechaDesde(e.target.value)
+                  setVisibles(PAGE_SIZE)
+                }}
+              />
+            </label>
+            <label className="admin-filtro-panel__campo">
+              Fecha del tour — hasta
+              <input
+                type="date"
+                value={filtroFechaHasta}
+                onChange={(e) => {
+                  setFiltroFechaHasta(e.target.value)
+                  setVisibles(PAGE_SIZE)
+                }}
+              />
+            </label>
+            <button type="button" className="btn-admin btn-admin--outline admin-filtro-panel__limpiar" onClick={limpiarFiltros}>
+              Limpiar filtros
+            </button>
           </div>
         </section>
       )}

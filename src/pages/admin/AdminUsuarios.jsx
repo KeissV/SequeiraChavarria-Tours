@@ -4,6 +4,7 @@ import { crearAdministrador } from '../../utils/adminUsers.js'
 import { IconFilter, IconEdit, IconTrash, IconPlus, IconClose } from '../../components/admin/AdminIcons.jsx'
 import './AdminUsuarios.css'
 
+// convierte la fecha de registro de Firestore a un texto legible
 function formatFecha(timestamp) {
   if (!timestamp?.toDate) return '—'
   return timestamp.toDate().toLocaleDateString('es-CR', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -11,6 +12,8 @@ function formatFecha(timestamp) {
 
 const NUEVO_ADMIN_VACIO = { nombre: '', correo: '', cedula: '' }
 
+// gestión de usuarios: la tabla de clientes registrados, más la sección
+// aparte para dar de alta o quitar administradores del panel
 export default function AdminUsuarios() {
   const { clientes, administradores, actualizarAdministrador, eliminarAdministrador } = useAdminUsuarios()
   const [editandoId, setEditandoId] = useState(null)
@@ -23,11 +26,29 @@ export default function AdminUsuarios() {
 
   const [panelFiltroAbierto, setPanelFiltroAbierto] = useState(false)
   const [busqueda, setBusqueda] = useState('')
+  const [filtroFechaDesde, setFiltroFechaDesde] = useState('')
+  const [filtroFechaHasta, setFiltroFechaHasta] = useState('')
+
+  const limpiarFiltros = () => {
+    setBusqueda('')
+    setFiltroFechaDesde('')
+    setFiltroFechaHasta('')
+  }
 
   const clientesFiltrados = clientes.filter((c) => {
     const q = busqueda.trim().toLowerCase()
-    if (!q) return true
-    return `${c.nombre} ${c.correo} ${c.cedula}`.toLowerCase().includes(q)
+    if (q && !`${c.nombre} ${c.correo} ${c.cedula}`.toLowerCase().includes(q)) return false
+
+    const fechaRegistro = c.fechaRegistro?.toDate?.()
+    if (filtroFechaDesde) {
+      if (!fechaRegistro || fechaRegistro < new Date(filtroFechaDesde)) return false
+    }
+    if (filtroFechaHasta) {
+      const hasta = new Date(filtroFechaHasta)
+      hasta.setHours(23, 59, 59, 999)
+      if (!fechaRegistro || fechaRegistro > hasta) return false
+    }
+    return true
   })
 
   const empezarEdicion = (admin) => {
@@ -100,6 +121,17 @@ export default function AdminUsuarios() {
                 placeholder="Ej. Ana Rojas, ana@correo.com..."
               />
             </label>
+            <label className="admin-filtro-panel__campo">
+              Registrado — desde
+              <input type="date" value={filtroFechaDesde} onChange={(e) => setFiltroFechaDesde(e.target.value)} />
+            </label>
+            <label className="admin-filtro-panel__campo">
+              Registrado — hasta
+              <input type="date" value={filtroFechaHasta} onChange={(e) => setFiltroFechaHasta(e.target.value)} />
+            </label>
+            <button type="button" className="btn-admin btn-admin--outline admin-filtro-panel__limpiar" onClick={limpiarFiltros}>
+              Limpiar filtros
+            </button>
           </div>
         </section>
       )}

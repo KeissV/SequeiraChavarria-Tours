@@ -15,6 +15,9 @@ import {
 } from '../../components/admin/AdminIcons.jsx'
 import './AdminTours.css'
 
+// gestión de tours: la grilla de tarjetas con cada tour, filtros por
+// categoría/estado, y el panel para administrar las horas de salida
+// compartidas entre todos los tours
 export default function AdminTours() {
   const { tours, toggleActivo, eliminarTour } = useTours()
   const { horas, agregarHora, quitarHora } = useHorarios()
@@ -40,6 +43,11 @@ export default function AdminTours() {
     if (window.confirm(`¿Eliminar el tour "${tour.nombre}"? Esta acción no se puede deshacer.`)) {
       eliminarTour(tour.id)
     }
+  }
+
+  const limpiarFiltros = () => {
+    setFiltroCategoria('todas')
+    setFiltroEstado('todos')
   }
 
   const toursFiltrados = tours.filter((t) => {
@@ -102,6 +110,9 @@ export default function AdminTours() {
                 <option value="inactivo">Inactivo</option>
               </select>
             </label>
+            <button type="button" className="btn-admin btn-admin--outline admin-filtro-panel__limpiar" onClick={limpiarFiltros}>
+              Limpiar filtros
+            </button>
           </div>
         </section>
       )}

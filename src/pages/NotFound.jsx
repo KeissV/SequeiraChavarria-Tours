@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import './NotFound.css'
 
+// pantalla de error 404, para cualquier ruta que no exista
 export default function NotFound() {
   return (
     <section className="not-found">

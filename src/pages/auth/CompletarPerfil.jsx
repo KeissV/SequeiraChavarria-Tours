@@ -8,10 +8,10 @@ import { IconId, IconArrowRight } from '../../components/auth/AuthIcons.jsx'
 import registerHero from '../../assets/images/auth/register-hero.jpg'
 import '../../components/auth/AuthForm.css'
 
-// Se muestra una sola vez, justo después de que alguien entra por primera
+// se muestra una sola vez, justo después de que alguien entra por primera
 // vez con Google: esa cuenta ya tiene perfil en usuarios/{uid} (lo crea
-// ensureUserProfile), pero sin cédula/DIMEX porque Google no la provee.
-// Acá se la pedimos antes de dejarlo seguir a donde iba.
+// ensureUserProfile), pero sin cédula/DIMEX porque Google no la da. acá se
+// la pido antes de dejarlo seguir a donde iba
 export default function CompletarPerfil() {
   const { user, perfil } = useAuth()
   const navigate = useNavigate()
@@ -24,8 +24,8 @@ export default function CompletarPerfil() {
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
 
-  // Si ya tiene cédula guardada (perfil completo o entró por esta pantalla
-  // antes), no hay nada que pedirle: seguimos de largo.
+  // si ya tiene cédula guardada (perfil completo, o ya pasó por esta
+  // pantalla antes), no hay nada que pedirle, sigo de largo
   if (perfil?.cedula) {
     return <Navigate to={from} replace />
   }

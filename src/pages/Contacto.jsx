@@ -9,6 +9,8 @@ const ASUNTOS = ['Información de Tours', 'Reservas', 'Grupos y Eventos', 'Otro'
 
 const initialForm = { nombre: '', correo: '', asunto: ASUNTOS[0], mensaje: '' }
 
+// formulario de "Contáctenos": guarda el mensaje directo en Firestore
+// (colección "mensajes"), que después ve el admin en /admin/mensajes
 export default function Contacto() {
   const [form, setForm] = useState(initialForm)
   const [status, setStatus] = useState('idle') // idle | sending | sent | error

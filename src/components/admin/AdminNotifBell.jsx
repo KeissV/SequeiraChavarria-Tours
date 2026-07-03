@@ -5,10 +5,10 @@ import { useAdminMensajes } from '../../context/AdminMensajesContext.jsx'
 import { IconBell } from './AdminIcons.jsx'
 import './AdminNotifBell.css'
 
-// Notificaciones reales (no simuladas): mensajes de contacto sin leer y
-// reservas pendientes de confirmar, ambas ya cargadas por sus contexts.
-// Solo avisa mientras el admin tiene la pestaña abierta (no hay correo ni
-// push sin un backend propio, ver conversación con el usuario).
+// notificaciones de verdad, no inventadas: mensajes de contacto sin leer y
+// reservas pendientes de confirmar, las dos ya cargadas por sus contexts.
+// solo avisa mientras tengo la pestaña abierta — no hay correo ni push sin
+// un backend propio
 export default function AdminNotifBell() {
   const navigate = useNavigate()
   const { reservas } = useAdminReservas()

@@ -8,6 +8,8 @@ import './AdminTourForm.css'
 
 const MAX_IMAGENES = 4
 
+// formulario para crear o editar un tour (según "modo"): datos generales,
+// precios, estado y las fotos, todo en un solo lugar
 export default function AdminTourForm({ modo }) {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -19,8 +21,8 @@ export default function AdminTourForm({ modo }) {
   const [descripcionLargaTexto, setDescripcionLargaTexto] = useState(() =>
     (esEdicion && tourExistente ? tourExistente.descripcionLarga : tourVacio().descripcionLarga).join('\n\n')
   )
-  // Una sola lista de hasta 4 imágenes: la primera es la principal (portada
-  // + hero del detalle), las otras 3 arman el collage de la galería.
+  // una sola lista de hasta 4 imágenes: la primera es la principal (portada
+  // + hero del detalle), las otras 3 arman el collage de la galería
   const [imagenes, setImagenes] = useState(() =>
     esEdicion && tourExistente ? [tourExistente.imagen, ...(tourExistente.galeria || [])].filter(Boolean).slice(0, MAX_IMAGENES) : []
   )
@@ -62,8 +64,8 @@ export default function AdminTourForm({ modo }) {
     const [principal, ...collage] = imagenes
     // "recomendaciones" ya no vive en Firestore (es contenido fijo del
     // diseño, ver TourDetalle.jsx) y "horarios" ahora es compartido entre
-    // todos los tours (ver context/HorariosContext.jsx), así que ninguno
-    // de los dos se reenvía al guardar un tour individual.
+    // todos los tours (ver context/HorariosContext.jsx) — ninguno de los dos
+    // se reenvía al guardar un tour individual
     const { recomendaciones: _recomendaciones, horarios: _horarios, ...formSinRecomendaciones } = form
     const datos = {
       ...formSinRecomendaciones,
@@ -74,8 +76,8 @@ export default function AdminTourForm({ modo }) {
         .split(/\n\s*\n/)
         .map((p) => p.trim())
         .filter(Boolean),
-      // La primera imagen es la portada + hero del detalle; las otras 3
-      // (si hay) arman el collage de la galería.
+      // la primera imagen es la portada + hero del detalle; las otras 3
+      // (si hay) arman el collage de la galería
       imagen: principal || '',
       imagenHero: principal || '',
       galeria: collage,

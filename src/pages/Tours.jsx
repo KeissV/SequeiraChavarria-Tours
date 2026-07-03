@@ -7,16 +7,18 @@ import './Tours.css'
 
 const PAGE_SIZE = 8
 
+// catálogo completo de tours, con paginación, cambio entre vista de
+// cuadrícula/lista, y una sección aparte para los tours en promoción
 export default function Tours() {
   const { tours } = useTours()
 
-  // El catálogo también cuenta como "volver al principio": cualquier
-  // reserva a medio hacer se invalida al entrar acá.
+  // el catálogo cuenta como "volver al principio" también: cualquier
+  // reserva a medio hacer se invalida en cuanto entra acá
   useEffect(() => {
     marcarVisitaInicio()
   }, [])
   const activos = tours.filter((t) => t.activo !== false)
-  // Un tour en promoción aparece solo en "Promociones", no repetido en el catálogo general.
+  // un tour en promoción sale solo en "Promociones", no lo repito en el catálogo general
   const toursActivos = activos.filter((t) => !t.promocion)
   const combos = activos.filter((t) => t.promocion)
   const [vista, setVista] = useState('grid') // 'grid' | 'list'

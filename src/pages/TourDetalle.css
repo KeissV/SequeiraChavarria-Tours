@@ -1,3 +1,5 @@
+@import '../styles/booking-shared.css';
+
 .tour-detalle__not-found {
   text-align: center;
   padding: 80px 0;
@@ -293,24 +295,6 @@
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 18px;
-}
-
-.booking-card__field input[type='date'] {
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 11px 12px;
-  font-size: 14px;
-  color: var(--ink);
-}
-
-.booking-card__field input.is-vacio {
-  border-color: #dc2626;
-}
-
-.booking-card__field input:focus {
-  outline: none;
-  border-color: var(--teal-500);
-  box-shadow: 0 0 0 3px var(--mint-200);
 }
 
 .booking-card__total {

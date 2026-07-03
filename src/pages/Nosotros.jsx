@@ -3,6 +3,7 @@ import historiaGolfito from '../assets/images/nosotros/historia-golfito.jpeg'
 import bannerGolfito from '../assets/images/nosotros/banner-golfito.jpg'
 import './Nosotros.css'
 
+// página "Nosotros": todo el contenido acá es fijo, no viene de Firestore
 export default function Nosotros() {
   return (
     <>

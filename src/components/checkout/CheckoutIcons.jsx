@@ -1,16 +1,6 @@
-// Íconos SVG livianos usados en el flujo de pago (Finalizar Reserva).
-// Se mantienen locales para no depender de una librería de íconos externa,
-// siguiendo el mismo patrón que components/auth/AuthIcons.jsx.
-
-export function IconCard(props) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <rect x="2.5" y="5.5" width="19" height="13" rx="2.4" />
-      <path d="M2.5 10h19" />
-      <path d="M6 14.5h4" />
-    </svg>
-  )
-}
+// íconos SVG livianos para el flujo de pago (Finalizar Reserva). los dejo
+// locales para no depender de una librería externa, mismo patrón que
+// components/auth/AuthIcons.jsx
 
 export function IconBank(props) {
   return (
@@ -18,15 +8,6 @@ export function IconBank(props) {
       <path d="M3 10.5 12 4l9 6.5" />
       <path d="M4.5 10.5v8.5M9 10.5v8.5M15 10.5v8.5M19.5 10.5v8.5" />
       <path d="M3 19h18" />
-    </svg>
-  )
-}
-
-export function IconLockSmall(props) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <rect x="4" y="10.5" width="16" height="10" rx="2.2" />
-      <path d="M7.5 10.5V7.8a4.5 4.5 0 0 1 9 0v2.7" />
     </svg>
   )
 }

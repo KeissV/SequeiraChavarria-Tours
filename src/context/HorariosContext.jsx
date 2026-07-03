@@ -2,10 +2,9 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { arrayRemove, arrayUnion, doc, onSnapshot, setDoc } from 'firebase/firestore'
 import { db } from '../firebase.js'
 
-// Horarios de salida: son los mismos para todos los tours (un solo
-// documento compartido, horarios/general), en vez de una lista propia por
-// tour. El panel de admin (botón "Horarios" en Gestión de Tours) los
-// administra; el catálogo y la reserva solo los leen.
+// las horas de salida son las mismas para todos los tours (un solo documento
+// compartido, horarios/general), no una lista aparte por tour. se administran
+// desde el botón "Horarios" en Gestión de Tours; el catálogo y la reserva solo las leen
 const HorariosContext = createContext(null)
 
 const REF_HORARIOS = 'general'
@@ -44,6 +43,7 @@ export function HorariosProvider({ children }) {
   return <HorariosContext.Provider value={value}>{children}</HorariosContext.Provider>
 }
 
+// atajo para leer las horas de salida desde cualquier componente
 export function useHorarios() {
   const ctx = useContext(HorariosContext)
   if (!ctx) {
