@@ -1,0 +1,58 @@
+@import '../../styles/admin-shared.css';
+
+.admin-reservas {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---------- Tabla -> tarjetas apiladas en móvil ---------- */
+@media (max-width: 760px) {
+  .admin-reservas .admin-table-wrap {
+    overflow-x: visible;
+  }
+
+  .admin-reservas .admin-table {
+    min-width: 0;
+  }
+
+  .admin-reservas .admin-table thead {
+    display: none;
+  }
+
+  .admin-reservas .admin-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .admin-reservas .admin-table td {
+    border-bottom: none;
+    padding: 4px 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .admin-reservas .admin-table td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .admin-reservas .admin-table td:first-child {
+    font-weight: 700;
+    font-size: 15.5px;
+  }
+
+  .admin-reservas .admin-table td:first-child::before {
+    content: '';
+    display: none;
+  }
+}

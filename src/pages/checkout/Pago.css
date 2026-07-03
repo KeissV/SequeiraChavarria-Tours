@@ -1,0 +1,204 @@
+@import '../../styles/booking-shared.css';
+
+.pago__title {
+  font-size: 30px;
+  margin-bottom: 28px;
+}
+
+@media (max-width: 640px) {
+  .pago__title {
+    font-size: 24px;
+  }
+}
+
+/* ---------- Tabs de método de pago ---------- */
+.payment-tabs {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.payment-tabs__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.payment-tabs__btn:hover {
+  border-color: var(--teal-500);
+  color: var(--teal-700);
+}
+
+.payment-tabs__btn.is-active {
+  border-color: var(--teal-600);
+  color: var(--teal-700);
+  background: var(--mint-200);
+}
+
+/* ---------- Tarjeta de método (Tarjeta / Transferencia) ---------- */
+.checkout-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.checkout-card__head .card__title {
+  margin-bottom: 0;
+}
+
+.checkout-card__head-icons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+}
+
+.checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.checkout-row {
+  display: flex;
+  gap: 18px;
+}
+
+@media (max-width: 480px) {
+  .checkout-row {
+    flex-direction: column;
+  }
+}
+
+.checkout-input-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.checkout-input-icon input {
+  width: 100%;
+  padding-right: 42px;
+}
+
+.checkout-input-icon svg {
+  position: absolute;
+  right: 14px;
+  color: #9aa5a3;
+  pointer-events: none;
+}
+
+.checkout-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.checkout-note svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.checkout-note--info {
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  color: var(--text);
+}
+
+.checkout-note--privacidad {
+  background: var(--badge-naturaleza-bg);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+}
+
+.checkout-note--privacidad svg {
+  color: var(--badge-naturaleza-text);
+}
+
+/* ---------- Transferencia / SINPE ---------- */
+.checkout-transfer__intro {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+
+.checkout-transfer__intro strong {
+  color: var(--ink);
+}
+
+.checkout-iban {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--badge-naturaleza-bg);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+
+.checkout-iban__label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--badge-naturaleza-text);
+}
+
+.checkout-iban__number {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.checkout-iban__titular {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* ---------- Dropzone de comprobante ---------- */
+.checkout-dropzone {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 28px 16px;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+  color: var(--text-muted);
+}
+
+.checkout-dropzone:hover {
+  border-color: var(--teal-500);
+  color: var(--teal-700);
+}
+
+.checkout-dropzone__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.checkout-dropzone__hint {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}

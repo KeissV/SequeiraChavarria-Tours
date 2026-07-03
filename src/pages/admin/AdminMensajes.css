@@ -1,0 +1,107 @@
+@import '../../styles/admin-shared.css';
+
+.admin-mensajes {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.admin-mensajes__lista {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-mensaje {
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-mensaje:last-child {
+  border-bottom: none;
+}
+
+.admin-mensaje__resumen {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-mensaje.is-no-leido .admin-mensaje__resumen {
+  background: var(--bg-alt);
+}
+
+.admin-mensaje__punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal-600);
+  flex-shrink: 0;
+}
+
+.admin-mensaje__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-mensaje__info strong {
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.admin-mensaje__asunto {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.admin-mensaje__fecha {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.admin-mensaje__detalle {
+  padding: 0 24px 20px 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-mensaje__correo a {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--teal-600);
+}
+
+.admin-mensaje__correo a:hover {
+  text-decoration: underline;
+}
+
+.admin-mensaje__texto {
+  font-size: 14.5px;
+  color: var(--text);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.admin-mensaje__detalle .btn-admin {
+  align-self: flex-start;
+}
+
+@media (max-width: 560px) {
+  .admin-mensaje__resumen {
+    flex-wrap: wrap;
+  }
+
+  .admin-mensaje__detalle {
+    padding-left: 24px;
+  }
+}

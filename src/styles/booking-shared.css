@@ -1,0 +1,165 @@
+/* Estilos compartidos por las pantallas del flujo de reserva y pago
+   (Reservar.jsx y pages/checkout/Pago.jsx), para no duplicar reglas. */
+
+/* ---------- Link "volver" ---------- */
+.reservar__back {
+  padding-top: 20px;
+}
+
+.reservar__back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.reservar__back a:hover {
+  color: var(--teal-700);
+}
+
+/* ---------- Layout de dos columnas ---------- */
+.reservar__grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 32px;
+  align-items: start;
+}
+
+.reservar__main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .reservar__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Tarjetas de sección ---------- */
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 28px;
+}
+
+.card__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  margin-bottom: 22px;
+}
+
+.card__title-icon {
+  font-size: 18px;
+}
+
+/* ---------- Campos de formulario ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  flex: 1;
+}
+
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 15px;
+  color: var(--ink);
+  background: #fff;
+  font-family: inherit;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--teal-500);
+  box-shadow: 0 0 0 3px var(--mint-200);
+}
+
+/* Campo obligatorio sin llenar todavía: borde rojo en vez de solo texto. */
+.field.is-vacio input,
+.field.is-vacio select,
+.field.is-vacio textarea {
+  border-color: #dc2626;
+}
+
+.reservar__row {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 560px) {
+  .reservar__row {
+    flex-direction: column;
+  }
+}
+
+/* ---------- Sidebar sticky con el resumen ---------- */
+.reservar__sidebar {
+  position: sticky;
+  top: 24px;
+}
+
+@media (max-width: 900px) {
+  .reservar__sidebar {
+    position: static;
+  }
+}
+
+/* ---------- Estado de éxito ---------- */
+.reservar__success {
+  text-align: center;
+  padding: 60px 0;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.reservar__success-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--mint-200);
+  color: var(--teal-700);
+  font-size: 26px;
+  margin-bottom: 20px;
+}
+
+.reservar__success p {
+  color: var(--text-muted);
+  margin-top: 10px;
+}
+
+.form-note {
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.form-note--error {
+  color: #dc2626;
+}

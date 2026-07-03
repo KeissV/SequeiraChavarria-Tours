@@ -1,0 +1,138 @@
+.tour-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tour-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.tour-card__image {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.tour-card__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.tour-card:hover .tour-card__image img {
+  transform: scale(1.05);
+}
+
+.tour-card__body {
+  padding: 18px 18px 20px;
+}
+
+.tour-card__body h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.tour-card__body p {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  min-height: 42px;
+}
+
+.tour-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.tour-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.tour-card__price {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Vista de lista (toggle en el catálogo) */
+.tours-grid.is-list {
+  grid-template-columns: 1fr;
+}
+
+.tours-grid.is-list .tour-card {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.tours-grid.is-list .tour-card__image {
+  width: 260px;
+  min-width: 260px;
+  aspect-ratio: auto;
+}
+
+.tours-grid.is-list .tour-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+}
+
+.tours-grid.is-list .tour-card__body p {
+  min-height: 0;
+}
+
+@media (max-width: 680px) {
+  .tours-grid.is-list .tour-card {
+    flex-direction: column;
+  }
+  .tours-grid.is-list .tour-card__image {
+    width: 100%;
+  }
+}
+
+.tour-card__duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.badge--aventura {
+  background: var(--badge-aventura-bg);
+  color: var(--badge-aventura-text);
+}
+
+.badge--naturaleza {
+  background: var(--badge-naturaleza-bg);
+  color: var(--badge-naturaleza-text);
+}
+
+.badge--temporal {
+  background: var(--badge-temporal-bg);
+  color: var(--badge-temporal-text);
+}
+
+.badge--popular {
+  background: var(--badge-popular-bg);
+  color: var(--badge-popular-text);
+}

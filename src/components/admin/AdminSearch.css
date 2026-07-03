@@ -1,0 +1,67 @@
+.admin-search {
+  position: relative;
+}
+
+.admin-search__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 320px;
+  max-height: 360px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 10px;
+  z-index: 20;
+}
+
+.admin-search__vacio {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  padding: 8px 10px;
+}
+
+.admin-search__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-search__grupo + .admin-search__grupo {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-search__grupo-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 4px 10px;
+}
+
+.admin-search__grupo button {
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.admin-search__grupo button:hover {
+  background: var(--mint-200);
+  color: var(--teal-800);
+}
+
+@media (max-width: 640px) {
+  .admin-search__panel {
+    width: min(320px, 80vw);
+  }
+}

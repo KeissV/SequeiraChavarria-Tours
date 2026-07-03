@@ -1,0 +1,196 @@
+@import '../../styles/admin-shared.css';
+
+.admin-tours {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.admin-tours-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.admin-tour-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-tour-card__media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-alt);
+}
+
+.admin-tour-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-tour-card__body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-tour-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-tour-card__top h3 {
+  font-size: 18px;
+}
+
+.admin-tour-card__duracion {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.admin-tour-card__precio {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--teal-700);
+}
+
+.admin-tour-card__precio span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.admin-tour-card__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.admin-tour-card__actions .btn-admin {
+  flex: 1;
+}
+
+.admin-tour-card__actions .btn-admin--eliminar {
+  flex: none;
+  width: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.btn-admin--habilitar {
+  border-color: var(--teal-500);
+  color: var(--teal-700);
+}
+
+.btn-admin--habilitar:hover {
+  background: var(--mint-200);
+  border-color: var(--teal-600);
+}
+
+/* ---------- Panel de horarios de salida ---------- */
+.admin-horarios-panel .admin-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-horarios-panel__cerrar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-alt);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.admin-horarios-panel__cerrar:hover {
+  background: var(--mint-200);
+  color: var(--teal-700);
+}
+
+.admin-horarios-panel__hint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.admin-horarios-panel__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.admin-horarios-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--mint-200);
+  color: var(--teal-800);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 10px 8px 14px;
+  border-radius: 999px;
+}
+
+.admin-horarios-chip button {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(11, 61, 58, 0.12);
+  color: inherit;
+  cursor: pointer;
+}
+
+.admin-horarios-chip button:hover {
+  background: rgba(11, 61, 58, 0.24);
+}
+
+.admin-horarios-panel__vacio {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.admin-horarios-panel__form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.admin-horarios-panel__form input[type='time'] {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 860px) {
+  .admin-tours-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-tour-card__actions {
+    flex-direction: column;
+  }
+}

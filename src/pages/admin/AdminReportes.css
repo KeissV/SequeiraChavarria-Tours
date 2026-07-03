@@ -1,0 +1,64 @@
+@import '../../styles/admin-shared.css';
+
+.admin-reportes {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.admin-reportes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.admin-report-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-report-card__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-report-card__icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--mint-200);
+  color: var(--teal-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-report-card__head h3 {
+  font-size: 18px;
+}
+
+.admin-report-card__desc {
+  margin-top: -8px;
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.admin-report-card .btn-admin--block {
+  margin-top: auto;
+}
+
+@media (max-width: 860px) {
+  .admin-reportes-grid {
+    grid-template-columns: 1fr;
+  }
+}

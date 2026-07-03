@@ -1,0 +1,61 @@
+.admin-notif {
+  position: relative;
+}
+
+.admin-notif__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.admin-notif__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 260px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  z-index: 20;
+}
+
+.admin-notif__vacio {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  padding: 10px;
+  margin: 0;
+}
+
+.admin-notif__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.admin-notif__item strong {
+  color: var(--teal-700);
+}
+
+.admin-notif__item:hover {
+  background: var(--mint-200);
+}

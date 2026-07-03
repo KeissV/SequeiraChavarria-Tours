@@ -1,0 +1,196 @@
+.contacto__grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .contacto__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Formulario ---------- */
+.contacto__form {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.contacto__row {
+  display: flex;
+  gap: 18px;
+}
+
+@media (max-width: 560px) {
+  .contacto__row {
+    flex-direction: column;
+  }
+}
+
+.contacto__form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  flex: 1;
+}
+
+.contacto__form input,
+.contacto__form textarea,
+.contacto__form select {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink);
+  background: #fff;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.contacto__form input:focus,
+.contacto__form textarea:focus,
+.contacto__form select:focus {
+  outline: none;
+  border-color: var(--teal-500);
+  box-shadow: 0 0 0 3px var(--mint-200);
+}
+
+.asunto-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7a76' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.contacto__submit {
+  align-self: flex-start;
+}
+
+.form-note {
+  font-size: 14px;
+  margin: 0;
+}
+
+.form-note--ok {
+  color: var(--teal-700);
+}
+
+.form-note--error {
+  color: #dc2626;
+}
+
+/* ---------- Columna lateral ---------- */
+.contacto__side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.info-card {
+  background: var(--bg-alt);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.info-card__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.info-card__icon {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--mint-200);
+  color: var(--teal-700);
+}
+
+.info-card__item strong {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.info-card__item p {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+/* ---------- Tarjeta de lugar ---------- */
+.lugar-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  min-height: 190px;
+}
+
+.lugar-card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+
+.lugar-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 20, 18, 0) 45%, rgba(6, 20, 18, 0.55) 100%);
+}
+
+.lugar-card__info {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lugar-card__info span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.lugar-card__info strong {
+  font-size: 16px;
+}
+
+.lugar-card__pin {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--teal-600);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}

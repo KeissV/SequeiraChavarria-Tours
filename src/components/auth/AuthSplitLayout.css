@@ -1,0 +1,77 @@
+.auth-split {
+  min-height: 100svh;
+  width: 100%;
+  background: #f9f9ff;
+}
+
+.auth-split__frame {
+  min-height: 100svh;
+  display: flex;
+}
+
+.auth-split__image {
+  position: relative;
+  flex: 0 0 46%;
+  min-height: 100svh;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: flex-end;
+}
+
+.auth-split__image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(4, 20, 22, 0.72) 0%, rgba(4, 20, 22, 0.15) 45%, rgba(4, 20, 22, 0) 65%);
+}
+
+.auth-split__image-copy {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  padding: 0 48px 56px;
+  max-width: 520px;
+}
+
+.auth-split__image-copy h2 {
+  font-family: var(--font-heading);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.auth-split__image-copy p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.auth-split__panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+
+.auth-split__card {
+  width: 100%;
+  max-width: 420px;
+}
+
+@media (max-width: 900px) {
+  .auth-split__frame {
+    flex-direction: column;
+  }
+
+  .auth-split__image {
+    flex: 0 0 260px;
+    min-height: 260px;
+  }
+
+  .auth-split__panel {
+    padding: 32px 20px 48px;
+  }
+}

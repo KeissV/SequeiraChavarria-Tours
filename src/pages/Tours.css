@@ -1,0 +1,193 @@
+.tours-page__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.tours-page__head h1 {
+  font-size: 32px;
+}
+
+.tours-page__head p {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 15px;
+  max-width: 52ch;
+}
+
+.view-toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.view-toggle button {
+  background: #fff;
+  color: var(--text-muted);
+  padding: 9px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--border);
+}
+
+.view-toggle button:last-child {
+  border-right: none;
+}
+
+.view-toggle button.is-active {
+  background: var(--teal-600);
+  color: #fff;
+}
+
+.tours-page__empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 40px 0;
+}
+
+/* ---------- Tours grid (catálogo) ---------- */
+.tours-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 980px) {
+  .tours-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .tours-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Combos especiales ---------- */
+.combos {
+  margin-top: 56px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 28px;
+}
+
+.combos__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.combos__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+@media (max-width: 760px) {
+  .combos__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.combo-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.combo-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.combo-card img {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.combo-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.combo-card__body h3 {
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.combo-card__body p {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.combo-card__duration {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teal-700);
+}
+
+.combo-card__arrow {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* ---------- Paginación ---------- */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 40px;
+}
+
+.pagination__arrow,
+.pagination__page {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pagination__arrow:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination__arrow:hover:not(:disabled),
+.pagination__page:hover {
+  border-color: var(--teal-500);
+  color: var(--teal-700);
+}
+
+.pagination__page.is-active {
+  background: var(--teal-600);
+  border-color: var(--teal-600);
+  color: #fff;
+}

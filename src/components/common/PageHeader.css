@@ -1,0 +1,25 @@
+.page-header {
+  background: var(--bg-alt);
+  padding: 56px 0 44px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-header h1 {
+  font-size: 38px;
+  margin-top: 8px;
+}
+
+.page-header p {
+  margin-top: 14px;
+  color: var(--text-muted);
+  max-width: 56ch;
+  margin-inline: auto;
+  font-size: 16px;
+}
+
+@media (max-width: 640px) {
+  .page-header h1 {
+    font-size: 28px;
+  }
+}

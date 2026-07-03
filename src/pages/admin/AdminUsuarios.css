@@ -1,0 +1,150 @@
+@import '../../styles/admin-shared.css';
+
+.admin-usuarios {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.admin-usuarios__admins-head {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-usuarios__nuevo-panel .admin-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-usuarios__nuevo-cerrar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-alt);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.admin-usuarios__nuevo-cerrar:hover {
+  background: var(--mint-200);
+  color: var(--teal-700);
+}
+
+.admin-usuarios__nuevo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 420px;
+}
+
+.admin-usuarios__nuevo-hint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: -6px 0 0;
+}
+
+.admin-usuarios__admins-head h2 {
+  font-size: 20px;
+}
+
+.admin-usuarios__admins-head p {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.admin-usuarios__acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-admin--sm {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.admin-inline-input {
+  width: 100%;
+  border: 1.5px solid var(--teal-500);
+  border-radius: 8px;
+  background: #fff;
+  padding: 7px 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.admin-inline-input:focus {
+  outline: none;
+  border-color: var(--teal-600);
+}
+
+tr.is-editing td {
+  background: var(--bg-alt);
+  vertical-align: middle;
+}
+
+/* ---------- Tabla -> tarjetas apiladas en móvil ---------- */
+@media (max-width: 760px) {
+  .admin-usuarios .admin-table-wrap {
+    overflow-x: visible;
+  }
+
+  .admin-usuarios .admin-table {
+    min-width: 0;
+  }
+
+  .admin-usuarios .admin-table thead {
+    display: none;
+  }
+
+  .admin-usuarios .admin-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .admin-usuarios .admin-table td {
+    border-bottom: none;
+    padding: 4px 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .admin-usuarios .admin-table td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .admin-usuarios .admin-table td:first-child {
+    font-weight: 700;
+    font-size: 15.5px;
+  }
+
+  .admin-usuarios .admin-table td:first-child::before {
+    content: '';
+    display: none;
+  }
+
+  .admin-usuarios .admin-table td[data-label='Acciones'] {
+    justify-content: flex-start;
+  }
+}

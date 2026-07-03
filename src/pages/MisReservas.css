@@ -1,0 +1,350 @@
+/* ---------- Encabezado ---------- */
+.mis-reservas-header {
+  background: var(--bg-alt);
+  padding: 44px 0 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mis-reservas-header h1 {
+  font-size: 32px;
+}
+
+.mis-reservas-header p {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 15.5px;
+}
+
+.mis-reservas {
+  padding-top: 28px;
+}
+
+/* ---------- Tabs ---------- */
+.reservas-tabs {
+  display: inline-flex;
+  gap: 6px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  padding: 5px;
+  border-radius: 999px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.reservas-tabs__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.reservas-tabs__btn:hover {
+  color: var(--teal-700);
+}
+
+.reservas-tabs__btn.is-active {
+  background: var(--teal-600);
+  color: #fff;
+}
+
+.reservas-tabs__count {
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.35);
+  color: inherit;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.reservas-tabs__btn:not(.is-active) .reservas-tabs__count {
+  background: #fff;
+  color: var(--text-muted);
+}
+
+/* ---------- Estados vacíos / carga ---------- */
+.mis-reservas__estado {
+  color: var(--text-muted);
+  padding: 40px 0;
+  text-align: center;
+}
+
+.mis-reservas__estado--error {
+  color: #dc2626;
+}
+
+.mis-reservas__vacio {
+  text-align: center;
+  padding: 56px 24px;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ---------- Lista de reservas ---------- */
+.reservas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.reserva-card {
+  display: flex;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.reserva-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.reserva-card__media {
+  position: relative;
+  width: 220px;
+  min-width: 220px;
+}
+
+.reserva-card__media img,
+.reserva-card__media-fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reserva-card__media-fallback {
+  background: var(--bg-alt);
+}
+
+.reserva-card__badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 5px 11px;
+  border-radius: 999px;
+  color: #fff;
+  backdrop-filter: blur(2px);
+}
+
+.reserva-card__badge.is-confirmada {
+  background: rgba(15, 118, 110, 0.9);
+}
+
+.reserva-card__badge.is-pendiente {
+  background: rgba(217, 119, 6, 0.92);
+}
+
+.reserva-card__badge.is-cancelada {
+  background: rgba(220, 38, 38, 0.92);
+}
+
+.reserva-card__badge.is-completada {
+  background: rgba(75, 90, 86, 0.88);
+}
+
+.reserva-card__body {
+  flex: 1;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reserva-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.reserva-card__info h3 {
+  font-size: 18px;
+}
+
+.reserva-card__lugar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.reserva-card__meta {
+  display: flex;
+  gap: 32px;
+  margin-top: 16px;
+}
+
+.reserva-card__meta-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.reserva-card__meta strong {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.reserva-card__precio {
+  color: var(--teal-700);
+}
+
+.reserva-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 168px;
+}
+
+.btn-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  white-space: nowrap;
+}
+
+.btn-chip--primary {
+  background: var(--teal-600);
+  color: #fff;
+}
+
+.btn-chip--primary:hover {
+  background: var(--teal-700);
+}
+
+.btn-chip--danger {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.btn-chip--danger:hover {
+  background: #fee2e2;
+}
+
+.btn-chip:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.reserva-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.reserva-card__nota {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.reserva-card__nota--warning {
+  color: #b45309;
+}
+
+.reserva-card__link {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--teal-700);
+}
+
+.reserva-card__link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Bloque de políticas ---------- */
+.reservas-politicas {
+  display: flex;
+  gap: 14px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+}
+
+.reservas-politicas__icon {
+  display: inline-flex;
+  align-items: flex-start;
+  color: var(--teal-700);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.reservas-politicas strong {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.reservas-politicas p {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  .reserva-card {
+    flex-direction: column;
+  }
+
+  .reserva-card__media {
+    width: 100%;
+    height: 160px;
+  }
+
+  .reserva-card__top {
+    flex-direction: column;
+  }
+
+  .reserva-card__actions {
+    flex-direction: row;
+    width: 100%;
+  }
+
+  .reserva-card__actions .btn-chip {
+    flex: 1;
+  }
+
+  .reserva-card__meta {
+    gap: 22px;
+  }
+}

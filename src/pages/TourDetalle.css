@@ -1,0 +1,355 @@
+.tour-detalle__not-found {
+  text-align: center;
+  padding: 80px 0;
+}
+
+.tour-detalle__not-found p {
+  color: var(--text-muted);
+  margin: 12px 0 24px;
+}
+
+.tour-detalle__back {
+  padding-top: 20px;
+}
+
+.tour-detalle__back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tour-detalle__back a:hover {
+  color: var(--teal-700);
+}
+
+/* ---------- Hero ---------- */
+.tour-detalle__hero {
+  position: relative;
+  margin-top: 16px;
+  height: 420px;
+}
+
+.tour-detalle__hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tour-detalle__hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(11, 61, 58, 0.78) 0%, rgba(11, 61, 58, 0.15) 55%, transparent 100%);
+}
+
+.tour-detalle__hero-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-bottom: 32px;
+  color: #fff;
+}
+
+.tour-detalle__hero-content .badge {
+  align-self: flex-start;
+}
+
+.tour-detalle__hero-content h1 {
+  color: #fff;
+  font-size: 34px;
+}
+
+.tour-detalle__hero-content p {
+  max-width: 60ch;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 15px;
+}
+
+.tour-detalle__duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+@media (max-width: 640px) {
+  .tour-detalle__hero {
+    height: 320px;
+  }
+  .tour-detalle__hero-content h1 {
+    font-size: 26px;
+  }
+}
+
+/* ---------- Layout principal ---------- */
+.tour-detalle__grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 48px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .tour-detalle__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tour-detalle__main h2 {
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+
+.tour-detalle__main p {
+  color: var(--text);
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+.tour-detalle__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  margin: 32px 0 18px;
+  color: var(--teal-700);
+}
+
+.recomendaciones-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 560px) {
+  .recomendaciones-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.recomendacion {
+  display: flex;
+  gap: 12px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.recomendacion__icon {
+  color: var(--teal-600);
+  flex-shrink: 0;
+}
+
+.recomendacion strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.recomendacion p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.lugar-salida {
+  display: flex;
+  gap: 12px;
+  background: var(--mint-200);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin-bottom: 32px;
+}
+
+.lugar-salida__icon {
+  color: var(--teal-700);
+  flex-shrink: 0;
+}
+
+.lugar-salida strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.lugar-salida p {
+  font-size: 13px;
+  color: var(--teal-800);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.galeria {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 12px;
+  height: 280px;
+  /* Sin esto, las <img> (que tienen su propio alto intrínseco) pueden
+     desbordar la fila de la grilla y "chorrear" por debajo de los 280px,
+     quedando tapadas por el Footer que viene justo después en el flujo. */
+  overflow: hidden;
+}
+
+.galeria__principal,
+.galeria__secundarias img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.galeria__secundarias {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Tablet: se mantiene fijo, solo baja un poco la altura total */
+@media (max-width: 760px) {
+  .galeria {
+    height: 240px;
+  }
+}
+
+/* Mobile: layout de 1 columna, pero con alturas EXPLÍCITAS en cada fila
+   (nunca "auto"), para que las fotos nunca se estiren según su tamaño
+   original ni corran el resto del contenido hacia abajo. */
+@media (max-width: 560px) {
+  .galeria {
+    grid-template-columns: 1fr;
+    grid-template-rows: 180px 120px;
+    height: auto;
+  }
+  .galeria__secundarias {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+    height: 120px;
+  }
+}
+
+/* ---------- Sidebar / booking card ---------- */
+.tour-detalle__sidebar {
+  position: sticky;
+  top: 24px;
+}
+
+.booking-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 24px;
+}
+
+.booking-card h3 {
+  font-size: 19px;
+}
+
+.booking-card__subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 6px 0 18px;
+}
+
+.booking-card__price-rows {
+  background: var(--bg-alt);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.booking-card__price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.booking-card__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+
+.booking-card__field input[type='date'] {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.booking-card__field input.is-vacio {
+  border-color: #dc2626;
+}
+
+.booking-card__field input:focus {
+  outline: none;
+  border-color: var(--teal-500);
+  box-shadow: 0 0 0 3px var(--mint-200);
+}
+
+.booking-card__total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-bottom: 18px;
+  font-size: 15px;
+}
+
+.booking-card__total strong {
+  font-size: 22px;
+  color: var(--teal-700);
+}
+
+.booking-card__cta {
+  width: 100%;
+}
+
+.booking-card__login-note {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.booking-card__login-note a {
+  color: var(--teal-700);
+  font-weight: 600;
+}
+
+.booking-card__login-note a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 960px) {
+  .tour-detalle__sidebar {
+    position: static;
+  }
+}

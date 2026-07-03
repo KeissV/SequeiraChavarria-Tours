@@ -1,0 +1,100 @@
+@import '../../styles/admin-shared.css';
+
+.admin-tour-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-tour-form__imagenes-hint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.admin-tour-form__imagenes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.admin-tour-form__imagen-slot {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--border);
+}
+
+.admin-tour-form__imagen-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-tour-form__imagen-tag {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  background: rgba(6, 20, 18, 0.65);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.admin-tour-form__imagen-quitar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(6, 20, 18, 0.65);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.admin-tour-form__imagen-quitar:hover {
+  background: var(--danger, #d9534f);
+}
+
+.admin-tour-form__upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  aspect-ratio: 4 / 3;
+  border: 1.5px dashed var(--border);
+  border-radius: 12px;
+  background: var(--bg-alt);
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-tour-form__upload:hover {
+  border-color: var(--teal-500);
+  color: var(--teal-700);
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 640px) {
+  .admin-tour-form .admin-page-head__actions {
+    width: 100%;
+  }
+
+  .admin-tour-form .admin-page-head__actions .btn-admin {
+    flex: 1;
+  }
+}

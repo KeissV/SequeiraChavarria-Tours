@@ -1,0 +1,151 @@
+@import '../../styles/admin-shared.css';
+
+.admin-reserva-detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.admin-detalle__title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.admin-detalle__title h1 {
+  font-size: 24px;
+}
+
+.admin-detalle__grid {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.admin-detalle__main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- Campos de datos ---------- */
+.admin-detalle__fields {
+  display: grid;
+  gap: 20px 24px;
+  padding: 22px 24px 26px;
+}
+
+.admin-detalle__fields--2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.admin-detalle__fields--4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.admin-detalle__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-detalle__field-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.admin-detalle__field strong {
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.admin-detalle__field-value--destacado {
+  color: var(--teal-700);
+  font-size: 19px;
+  font-family: var(--font-heading);
+}
+
+/* ---------- Comprobante ---------- */
+.admin-detalle__comprobante-box {
+  margin: 0 24px 24px;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-alt);
+  padding: 32px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  color: var(--text-muted);
+}
+
+.admin-detalle__comprobante-box svg {
+  color: var(--text-muted);
+}
+
+.admin-detalle__comprobante-box p {
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.admin-detalle__comprobante-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--teal-600);
+  margin-top: 2px;
+}
+
+.admin-detalle__comprobante-link:hover {
+  color: var(--teal-700);
+  text-decoration: underline;
+}
+
+/* ---------- Acciones ---------- */
+.admin-detalle__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 980px) {
+  .admin-detalle__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-detalle__fields--2,
+  .admin-detalle__fields--4 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-detalle__actions {
+    flex-direction: column-reverse;
+  }
+
+  .admin-detalle__actions .btn-admin {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-detalle__fields--2,
+  .admin-detalle__fields--4 {
+    grid-template-columns: 1fr;
+  }
+}

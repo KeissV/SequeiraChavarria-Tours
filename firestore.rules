@@ -1,0 +1,76 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function estaLogueado() {
+      return request.auth != null;
+    }
+
+    function esAdmin() {
+      return estaLogueado() &&
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin';
+    }
+
+    // usuarios/{uid}: cada quien lee y edita su propio perfil (sin poder
+    // auto-asignarse el rol "admin"); el admin puede leer, crear (p. ej. al
+    // dar de alta a otro administrador) y editar todos.
+    match /usuarios/{uid} {
+      allow read: if estaLogueado() && (request.auth.uid == uid || esAdmin());
+      allow create: if esAdmin() ||
+        (estaLogueado() && request.auth.uid == uid && request.resource.data.rol == 'cliente');
+      allow update: if esAdmin() ||
+        (estaLogueado() && request.auth.uid == uid &&
+         request.resource.data.rol == resource.data.rol);
+      allow delete: if esAdmin();
+    }
+
+    // reservas: el dueño (uid propio) o el admin pueden leer/crear/editar.
+    // Las reservas manuales creadas por el admin no tienen uid (uid == null).
+    match /reservas/{id} {
+      allow read: if esAdmin() || (estaLogueado() && resource.data.uid == request.auth.uid);
+      allow create: if esAdmin() ||
+        (estaLogueado() && request.resource.data.uid == request.auth.uid);
+      allow update: if esAdmin() || (estaLogueado() && resource.data.uid == request.auth.uid);
+      allow delete: if esAdmin();
+    }
+
+    // tours, lanchas, horarios: catálogo público de solo lectura, solo el
+    // admin puede crear/editar/eliminar desde el panel.
+    match /tours/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /lanchas/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /horarios/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // mensajes: formulario de contacto público (cualquiera puede escribir
+    // un mensaje), solo el admin puede leerlos/gestionarlos.
+    match /mensajes/{id} {
+      allow create: if true;
+      allow read, update, delete: if esAdmin();
+    }
+
+    // disponibilidad/{fecha}: cuántas personas hay reservadas por tour en
+    // cada fecha (solo números, sin datos de clientes) — se usa para
+    // calcular cupo y bloquear fechas en el calendario de reserva. Lectura
+    // pública (hace falta antes de iniciar sesión); escritura de cualquier
+    // usuario logueado, porque tanto el cliente (al pagar) como el admin
+    // (reserva manual o cancelación) necesitan actualizarla.
+    match /disponibilidad/{fecha} {
+      allow read: if true;
+      allow write: if estaLogueado();
+    }
+
+    // Cualquier otra colección: denegado por defecto.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,38 @@
+.confirm-modal__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 20, 18, 0.55);
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.confirm-modal__card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 32px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+}
+
+.confirm-modal__card h2 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.confirm-modal__card p {
+  color: var(--text-muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin-bottom: 26px;
+}
+
+.confirm-modal__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
