@@ -44,8 +44,8 @@ export default function AdminNuevaReserva() {
 
   const cambiarTour = (tourId) => setForm((prev) => ({ ...prev, tourId }))
 
-  // capacidad máxima de una lancha (ver src/scripts/seedFirestore.js), o el
-  // cupo real que le queda a ese tour esa fecha si ya hay algo reservado
+  // capacidad máxima de una lancha, o el cupo real que le queda a ese tour
+  // esa fecha si ya hay algo reservado
   const personasMax = form.fecha ? cupoRestante(form.fecha, form.tourId) || 15 : 15
 
   // si ese tour ya tiene gente reservada esa fecha, la hora de salida ya
