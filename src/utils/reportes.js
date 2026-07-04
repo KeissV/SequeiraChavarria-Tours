@@ -26,7 +26,7 @@ export function montoRealDeReserva(reserva) {
 
 // convierte "2026-07" (lo que entrega un <input type="month">) en algo
 // legible como "Julio 2026" para mostrar en el PDF
-function formatMes(mesAno) {
+export function formatMes(mesAno) {
   if (!mesAno) return 'Todos los meses'
   const [anio, mes] = mesAno.split('-')
   return `${MESES[Number(mes) - 1] || mes} ${anio}`
@@ -35,7 +35,7 @@ function formatMes(mesAno) {
 // deja solo las reservas del mes y del tour elegidos en el formulario de
 // filtros, usando la FECHA DEL TOUR — la usa el reporte de estadísticas,
 // porque ahí lo que importa es qué tours salieron ese mes
-function filtrarPorMesYTour(reservas, { mesAno, tipoTour }) {
+export function filtrarPorMesYTour(reservas, { mesAno, tipoTour }) {
   return reservas.filter((r) => {
     if (mesAno && !r.fecha?.startsWith(mesAno)) return false
     if (tipoTour && tipoTour !== 'Todos los tours' && r.tourNombre !== tipoTour) return false

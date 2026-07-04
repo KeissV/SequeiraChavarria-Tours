@@ -20,7 +20,7 @@ function refDisponibilidad(fecha) {
 
 // saca las 2 lanchas del documento guardado en Firestore. si el documento
 // todavía no existe (nadie ha reservado nada ese día) devuelve las dos vacías
-function leerLanchas(data) {
+export function leerLanchas(data) {
   return [data?.lancha1 || LANCHA_VACIA, data?.lancha2 || LANCHA_VACIA]
 }
 
